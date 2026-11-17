@@ -21,7 +21,7 @@ Domain hierarchy: `Franchise → Anime → AnimeEntry → Song`; also `Artist`, 
 ```bash
 # Backend (from repo root)
 dotnet build backend                                   # build, warnings are errors
-dotnet test backend                                    # tests (a test project is planned)
+dotnet test backend                                    # unit + integration tests; integration needs Docker running (REQUIRE_DOCKER=1 makes missing Docker a failure, not a skip; CI sets it)
 dotnet run --project backend/src/AnimeQuizTrainer.API  # API, Swagger: http://localhost:5264/swagger
 
 # Frontend (from frontend/)
