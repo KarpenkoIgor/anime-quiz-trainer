@@ -1,7 +1,9 @@
 // Hook tests: emulate Claude Code events and check exit codes / output.
 // Run: node .claude/hooks/tests/hooks.test.mjs
-import { spawnSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..').replace(/\\/g, '/');
@@ -29,8 +31,16 @@ const cases = [
   ['guard-bash', bash('git push --force origin feat/x'), 2],
   ['guard-bash', bash('git push -f'), 2],
   ['guard-bash', bash('git push origin main'), 2],
-  ['guard-bash', bash('git push -u origin chore/claude-setup'), 0],
-  ['guard-bash', bash('git push -u origin feat/main-menu'), 0],
+  // Any other push is allowed only after the human confirms it.
+  ['guard-bash', bash('git push -u origin chore/claude-setup'), 0, '"ask"'],
+  ['guard-bash', bash('git push -u origin feat/main-menu'), 0, '"ask"'],
+  ['guard-bash', bash('git -C ../wt push origin feat/x'), 0, '"ask"'],
+  // "push" that is not `git push` must stay silent (null = no output at all).
+  ['guard-bash', bash('git stash push -m wip'), 0, null],
+  ['guard-bash', bash('git commit --allow-empty -m "docs: push rule"'), 0, null],
+  // A deny anywhere in a compound command wins over an earlier ask.
+  ['guard-bash', bash('git push origin feat/x && git push --force'), 2],
+  ['guard-bash', bash('git reset --hard && rm -rf /'), 2],
   ['guard-bash', bash('git push origin HEAD:main'), 2],
   ['guard-bash', bash('git push origin +main'), 2],
   ['guard-bash', bash('git commit -m x --no-verify'), 2],
@@ -58,10 +68,32 @@ const cases = [
 let failed = 0;
 for (const [name, ev, code, sub] of cases) {
   const r = run(name, ev);
-  const ok = r.code === code && (sub === undefined || sub === '' || r.out.includes(sub));
+  const outOk = sub === null ? r.out === '' : sub === undefined || r.out.includes(sub);
+  const ok = r.code === code && outOk;
   if (!ok) failed++;
   const label = ev.tool_input?.command ?? ev.tool_input?.file_path ?? JSON.stringify(ev);
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} [exit ${r.code}, want ${code}] ${label.slice(0, 70)}${ok ? '' : ` | out=${r.out} err=${r.err}`}`);
 }
+
+// session-start must count an untracked directory as one path, like plain `git status` does.
+{
+  const repo = mkdtempSync(join(tmpdir(), 'aqt-session-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: repo });
+    mkdirSync(join(repo, 'foreign'));
+    for (const f of ['a', 'b', 'c']) writeFileSync(join(repo, 'foreign', f), f);
+    const r = spawnSync('node', [hook('session-start')], {
+      input: '{}',
+      encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: repo },
+    });
+    const ok = r.stdout.includes('Uncommitted: 0 changed, 1 untracked paths.');
+    if (!ok) failed++;
+    console.log(`${ok ? 'PASS' : 'FAIL'} session-start collapses untracked directories${ok ? '' : ` | out=${r.stdout.slice(0, 160)}`}`);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED');
 process.exit(failed ? 1 : 0);

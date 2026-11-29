@@ -5,7 +5,8 @@
 //
 // Denied:  force-push, push to main/master, commit directly on main, --no-verify,
 //          rm -rf of root/home/current dir, reading .env via shell.
-// Asked:   reset --hard, clean -f, checkout -- / restore (discarding edits),
+// Asked:   any other git push (publishing happens only on the user's command),
+//          reset --hard, clean -f, checkout -- / restore (discarding edits),
 //          dotnet ef database update|drop (applying to a DB).
 
 import { ask, currentBranch, deny, readEvent } from './lib.mjs';
@@ -18,10 +19,18 @@ if (!cmd) process.exit(0);
 const parts = cmd.split(/&&|\|\||;|\n/).map((s) => s.trim()).filter(Boolean);
 const branch = currentBranch();
 
-for (const part of parts) {
-  const isGit = /^git\s/.test(part) || /^(sudo\s+)?git\s/.test(part);
+// `push` must be the git subcommand (global options may precede it), so that
+// `git stash push` or a commit message mentioning "push" stays silent.
+const gitPush = /^(sudo\s+)?git\s+((-[Cc]\s+("[^"]*"|'[^']*'|\S+)|--[\w-]+(=\S+)?)\s+)*push(\s|$)/;
 
-  if (isGit && /\bpush\b/.test(part)) {
+// ask() ends the process, so questions are collected and raised only after every
+// part has passed the deny checks. Otherwise `<asked> && <denied>` would only ask.
+const questions = [];
+
+for (const part of parts) {
+  const isGit = /^(sudo\s+)?git\s/.test(part);
+
+  if (gitPush.test(part)) {
     if (/(--force\b|--force-with-lease|\s-f(\s|$)|--mirror|\s\+\S)/.test(part)) {
       deny('git push with force is forbidden. If it is truly needed, ask the user to run it manually.');
     }
@@ -31,6 +40,7 @@ for (const part of parts) {
     if (targetsMain || (!/\borigin\s+\S+/.test(part) && ['main', 'master'].includes(branch))) {
       deny('Pushing directly to main/master is forbidden (trunk-based: work in a branch + PR). Create a feat/fix/chore/docs branch.');
     }
+    questions.push('Push публикует ветку на GitHub и делается только по вашей команде. Подтвердите, что вы разрешали пуш именно этой ветки.');
   }
 
   if (isGit && /\bcommit\b/.test(part) && ['main', 'master'].includes(branch)) {
@@ -42,7 +52,7 @@ for (const part of parts) {
   }
 
   if (isGit && (/\breset\s+--hard\b/.test(part) || /\bclean\s+-\w*f/.test(part) || /\bcheckout\s+(--\s|\.\s*$)/.test(part) || /\brestore\b(?!\s+--staged)/.test(part))) {
-    ask('Команда необратимо отбросит локальные изменения. Подтвердите, что эти правки не нужны.');
+    questions.push('Команда необратимо отбросит локальные изменения. Подтвердите, что эти правки не нужны.');
   }
 
   if (/\brm\s+-\w*[rR]\w*\s+(-\w+\s+)*(\/|~|\.|\*|\.\/\*)(\s|$)/.test(part)) {
@@ -54,8 +64,10 @@ for (const part of parts) {
   }
 
   if (/\bdotnet\s+ef\s+database\s+(update|drop)\b/.test(part)) {
-    ask('Применение/удаление БД через EF. Убедитесь, что это ЛОКАЛЬНАЯ база, а не прод/Railway.');
+    questions.push('Применение/удаление БД через EF. Убедитесь, что это ЛОКАЛЬНАЯ база, а не прод/Railway.');
   }
 }
+
+if (questions.length) ask([...new Set(questions)].join(' '));
 
 process.exit(0);
