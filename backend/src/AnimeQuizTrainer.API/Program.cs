@@ -7,7 +7,7 @@ using AnimeQuizTrainer.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,15 +81,9 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Enter your JWT token. Example: eyJhbGci..."
     };
     options.AddSecurityDefinition("Bearer", jwtScheme);
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-            },
-            []
-        }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 
     // Include XML comments from controllers

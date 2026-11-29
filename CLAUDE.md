@@ -9,7 +9,7 @@ Communication language with the team and human-facing docs (`docs/`) is Russian.
 
 | Part | Technology | Path |
 |---|---|---|
-| Backend | ASP.NET Core 9, EF Core 9 + Npgsql (PostgreSQL), JWT + refresh tokens, BCrypt, Swagger | `backend/` |
+| Backend | ASP.NET Core 10, EF Core 10 + Npgsql (PostgreSQL), JWT + refresh tokens, BCrypt, Swagger | `backend/` |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript strict, MobX, MUI 7, react-hook-form + zod | `frontend/` |
 | Documentation | specs, ADRs, architecture, guides | `docs/` (grows per roadmap) |
 | Claude setup | agents, skills, hooks, rules | `.claude/`, human-facing map: `docs/claude/` |

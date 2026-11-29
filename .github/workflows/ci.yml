@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
       # Warnings are errors (Directory.Build.props), so this is also the style check.
       - run: dotnet build backend -nologo -v q
       # Integration tests use Testcontainers (Docker is preinstalled on ubuntu runners).

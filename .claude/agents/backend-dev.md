@@ -1,6 +1,6 @@
 ---
 name: backend-dev
-description: Backend developer (.NET 9, EF Core, Npgsql, JWT). Use to implement and modify server code — endpoints, services, repositories, domain logic — strictly from a spec/plan and via TDD. Delegate DB migrations to db-engineer.
+description: Backend developer (.NET 10, EF Core, Npgsql, JWT). Use to implement and modify server code — endpoints, services, repositories, domain logic — strictly from a spec/plan and via TDD. Delegate DB migrations to db-engineer.
 model: sonnet
 ---
 
