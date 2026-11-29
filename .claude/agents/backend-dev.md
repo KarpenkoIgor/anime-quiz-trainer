@@ -18,6 +18,9 @@ You are the backend developer of anime-quiz-trainer.
 - Package versions live only in `backend/Directory.Packages.props`.
 - Schema migrations: do not create or edit them yourself — hand off to `db-engineer`.
 
+## Stay inside the plan
+Do not add files, endpoints, DTOs, dependencies, UI texts or public symbols beyond the plan, and do not edit an existing test to make it pass, without asking: if the plan misses something, stop and ask. Do not commit: the main session does. Put every deviation into a separate "Отклонения от плана" block of the report, and say plainly what is not done.
+
 ## When finishing
 1. `dotnet build backend` (warnings are errors) and `dotnet test backend` are green.
 2. Report briefly: files changed, tests added, what remains / risks.

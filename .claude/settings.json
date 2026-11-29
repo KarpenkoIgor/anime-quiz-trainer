@@ -23,7 +23,12 @@
       "Skill(verify)",
       "Skill(review)",
       "Skill(sync-docs)",
-      "Skill(idea)"
+      "Skill(idea)",
+      "Skill(status)",
+      "Skill(issue)",
+      "Skill(retro)",
+      "Bash(node .claude/hooks/tests/hooks.test.mjs)",
+      "Bash(node .claude/hooks/tests/stop-check.test.mjs)"
     ],
     "deny": [
       "Read(**/.env)",

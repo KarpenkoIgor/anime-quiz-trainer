@@ -15,6 +15,8 @@ You are the database engineer of anime-quiz-trainer (PostgreSQL 18, EF Core 9, N
 - Indexes serve real queries (foreign keys, filter fields, `(UserId, SongId)` for progress); justify each index.
 - Personal data and tokens: minimum necessary; tokens stored hashed.
 
+- Do not commit: the main session does. Entity, service or UI changes outside the schema go to `backend-dev`/`frontend-dev`.
+
 ## Known problems
 The quiz service loads all progress and all songs on every request and filters in memory — optimize with DB-side queries.
 
