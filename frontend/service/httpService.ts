@@ -5,7 +5,6 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 class HttpFetch {
   private baseURL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5264';
-  private abortController: AbortController | null = null;
   // private token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
 
   private get token () {
@@ -27,28 +26,23 @@ class HttpFetch {
       ...config?.headers,
     };
 
-    try {
-      const response = await fetch(fullUrl, {
-        ...config,
-        method,
-        headers,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
-      });
+    const response = await fetch(fullUrl, {
+      ...config,
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`, { cause: errorData });
-      }
-
-      if (response.status === 204 || response.headers.get('content-length') === '0') {
-        return null as unknown as T;
-      }
-
-      return response.json() as Promise<T>;
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return null as unknown as T;
-      throw err;
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`, { cause: errorData });
     }
+
+    if (response.status === 204 || response.headers.get('content-length') === '0') {
+      return null as unknown as T;
+    }
+
+    return response.json() as Promise<T>;
   }
 
   get<T>(url: string, params?: Record<string, any>, config?: RequestInit) {
@@ -67,15 +61,6 @@ class HttpFetch {
 
   delete<T>(url: string, config?: RequestInit) {
     return this.request<T>('DELETE', url, undefined, config);
-  }
-
-  cancelRequest() {
-    this.abortController?.abort();
-    this.abortController = null;
-  }
-
-  cancelPendingRequest() {
-    this.abortController?.abort();
   }
 }
 
