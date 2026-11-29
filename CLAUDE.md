@@ -54,9 +54,15 @@ Details: `backend/CLAUDE.md`, `.claude/rules/`.
 5. **Verify before "done":** `dotnet build backend`, and in `frontend/` `npm run typecheck && npm run lint`. Do not claim success without running them.
 6. **No scope creep:** no drive-by refactors inside another task; note what you noticed separately (issue/report).
 7. **Docs live with code:** behavior changes → update the spec in `docs/specs/`; architectural decisions → ADR in `docs/adr/`.
+8. **Task first:** new ideas and requests are not implemented straight from a chat message. Log the idea (`/idea`), create or find the issue (`/issue`), claim it (`/take`), then run the pipeline (`docs/process.md`).
+9. **Publishing is the user's call:** push and PRs only on an explicit command, only for the named branch.
+10. **Explain in plain words:** questions to the user carry a concrete everyday example and a recommendation; agree specs and mockups point by point, not as a wall of text.
+11. **General mechanism, honest report:** an example from the user is a case of a general need; always say what is done, what is not and what was not checked.
 
 ## Where to look
 
 - Path-scoped rules: `.claude/rules/` (loaded automatically).
 - Specialist agents: `.claude/agents/`; procedures: `.claude/skills/`.
 - Frontend specifics and the Next.js version warning: `frontend/AGENTS.md`.
+- Parallel work: `/status` (what is taken and what is free), `/take` (claim a task); protocol in `docs/process.md`.
+- Tasks, ideas and PR flow: `docs/process.md` (GitHub issues via `/issue`, product ideas in `docs/ideas.md` via `/idea`, PR template and CI in `.github/`).

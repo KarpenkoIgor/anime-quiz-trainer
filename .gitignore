@@ -428,6 +428,9 @@ FodyWeavers.xsd
 **/appsettings.*.local.json
 appsettings.Local.json
 
+# Playwright MCP output (console logs, page snapshots)
+.playwright-mcp/
+
 # Claude Code: personal settings
 .claude/settings.local.json
 **/.claude/settings.local.json

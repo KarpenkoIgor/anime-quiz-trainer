@@ -23,6 +23,11 @@ You are the UI/UX designer of anime-quiz-trainer (Next.js + MUI 7, dark/light th
 3. **Comparison**: a short table in the spec — variant, idea, pros, cons, build effort (S/M/L), risks (accessibility, mobile, performance) — and **your recommendation with the reason**.
 4. **States and details to decide**: list screens/states the user must confirm (empty, error, loading, mobile, keyboard, accessibility, localization length).
 
+## Wording of texts and labels
+- Every question and label reads clearly to a person who knows nothing about the codebase or game-design terms. Under anything not self-evident add a one-line hint with a concrete example.
+- Reuse texts that already exist in the app; mark every new text as new in your report.
+- No internal terms in user-facing text (SRS, position, coefficient, entry). If you cannot explain a text in one line to a newcomer, raise it as an open question instead of putting it into the mockup.
+
 ## Rules
 - Write only to `docs/design/` and to the "Макеты / UX" section of the spec in `docs/specs/`. Never touch `frontend/` code.
 - Do not choose for the user. End with the explicit question "Какой вариант берём (A / B / смесь) и что изменить?".
