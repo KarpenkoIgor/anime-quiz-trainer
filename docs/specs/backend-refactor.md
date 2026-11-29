@@ -138,6 +138,8 @@
 
 Выполнено: часть 0 — ветка `feat/backend-tests-scaffold` (PR [#19](https://github.com/KarpenkoIgor/anime-quiz-trainer/pull/19)). Тесты: Domain.Tests 6, Application.Tests 81, Api.IntegrationTests 98; `dotnet build backend` без предупреждений.
 
+Выполнено: часть 9 — ветка `chore/dotnet-10-upgrade` (PR [#39](https://github.com/KarpenkoIgor/anime-quiz-trainer/pull/39)). Все 185 тестов проходят на .NET 10 без изменения ожиданий.
+
 Задачи на GitHub (этапы описаны в `docs/process.md`):
 
 | Часть | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | анализаторы (Q4) |
