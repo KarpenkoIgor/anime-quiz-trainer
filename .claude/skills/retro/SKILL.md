@@ -2,7 +2,6 @@
 name: retro
 description: End-of-session retrospective — reviews what was done, finds where the user corrected, rejected or re-explained something, which agents/skills helped or got in the way, and proposes concrete improvements to rules, agents, skills, docs and memory. Use at the end of a work session or after a long task.
 argument-hint: "[focus: agents|process|docs|all]"
-disable-model-invocation: true
 ---
 
 # /retro — session retrospective
@@ -31,6 +30,7 @@ For every friction moment decide the cause: **missing/unclear rule** (belongs in
 2. **Что сработало хорошо** — 2–4 пункта (повторять).
 3. **Где были трения** — таблица: момент → причина → класс.
 4. **Что подсветить команде** — решения, риски и открытые вопросы, о которых остальным важно знать (не секреты, не личные данные).
+   Если работа продолжится в другой сессии, добавьте заметку передачи (`docs/process.md`, «Передача между сессиями»): **Сделано**, **Уже решено** (не открывать заново) и **Ждёт решения** (по строке на вопрос, с рекомендацией); следующие шаги по порядку, с зависимостями.
 5. **Предложения** — нумерованный список конкретных правок: файл → что добавить/изменить → зачем. Не больше 7, самые полезные первыми.
 
 ## 4. Act only on approval

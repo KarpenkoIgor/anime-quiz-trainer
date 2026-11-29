@@ -17,6 +17,9 @@ You are the frontend developer of anime-quiz-trainer.
 - `'use client'` only where needed; guard `window`/`localStorage` against SSR.
 - Accessibility and responsiveness (MUI, semantic elements, keyboard).
 
+## Stay inside the plan
+Do not add files, endpoints, DTOs, dependencies, UI texts or public symbols beyond the plan, and do not edit an existing test to make it pass, without asking: if the plan misses something, stop and ask. Do not commit: the main session does. Put every deviation into a separate "Отклонения от плана" block of the report, and say plainly what is not done.
+
 ## When finishing
 1. From `frontend/`: `npm run typecheck && npm run lint` — no new errors.
 2. For noticeable UI changes verify in a browser (Playwright MCP, if available) and describe what you saw.

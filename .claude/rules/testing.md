@@ -14,4 +14,5 @@ paths:
 - API integration tests use `WebApplicationFactory` + Testcontainers PostgreSQL; do not use EF InMemory as a Postgres substitute.
 - Frontend: Vitest + Testing Library; test behavior (what the user sees, what the store does), not implementation.
 - Tests are deterministic: no `sleep`, no dependence on test order or external services.
-- Never weaken or delete a test to make the build green — find the cause first.
+- Cover boundaries: midnight and time zones, empty data, first use, duplicate submissions.
+- Never weaken or delete a test to make the build green — find the cause first. Changing an existing test so that new code passes needs the user's agreement.
