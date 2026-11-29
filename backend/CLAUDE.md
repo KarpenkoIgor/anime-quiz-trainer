@@ -4,6 +4,7 @@ Solution: `backend/AnimeQuizTrainer.sln`, projects in `backend/src/`:
 `Domain` ← `Application` ← `Infrastructure` ← `API`.
 
 ## Shared build settings
+- Building needs the .NET 10 SDK.
 - `Directory.Build.props` — net10.0, Nullable, **TreatWarningsAsErrors**. A warning breaks the build.
 - `Directory.Packages.props` — NuGet package versions are defined **only here** (central package management); `.csproj` files use `PackageReference` without `Version`.
 - `.editorconfig` in the repo root — C# style (file-scoped namespaces, `_camelCase` private fields, `I` prefix for interfaces).
@@ -19,7 +20,7 @@ Solution: `backend/AnimeQuizTrainer.sln`, projects in `backend/src/`:
 - Authorization: changing the catalog (Anime/Song/Artist/Tag/Franchise/AnimeEntry) is admin-only.
 
 ## EF Core migrations
-Requires the .NET 10 SDK and `dotnet-ef` 10.x (`dotnet tool update --global dotnet-ef --version "10.*"`).
+Requires `dotnet-ef` 10.x (`dotnet tool update --global dotnet-ef --version "10.*"`).
 
 ```bash
 dotnet ef migrations add <Name> --project backend/src/AnimeQuizTrainer.Infrastructure --startup-project backend/src/AnimeQuizTrainer.API --output-dir Data/Migrations
