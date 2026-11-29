@@ -9,7 +9,7 @@ paths:
 # Testing
 
 - New logic comes with tests; a bug fix starts with a failing test that reproduces the bug.
-- Backend: xUnit + FluentAssertions + NSubstitute. Names: `Method_Scenario_ExpectedResult`. Arrange / Act / Assert structure.
+- Backend: xUnit + AwesomeAssertions (free fork; FluentAssertions v8+ is paid) + NSubstitute. Names: `Method_Scenario_ExpectedResult`. Arrange / Act / Assert structure.
 - Unit tests of `Domain`/`Application` must not touch the DB, network or clock (time goes through an abstraction).
 - API integration tests use `WebApplicationFactory` + Testcontainers PostgreSQL; do not use EF InMemory as a Postgres substitute.
 - Frontend: Vitest + Testing Library; test behavior (what the user sees, what the store does), not implementation.

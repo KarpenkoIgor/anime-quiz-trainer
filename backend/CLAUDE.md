@@ -24,8 +24,12 @@ dotnet ef migrations add <Name> --project backend/src/AnimeQuizTrainer.Infrastru
 ```
 Never edit applied migrations — create a new one. Do not hand-edit generated `*.Designer.cs` and `AppDbContextModelSnapshot.cs`.
 
-## Tests (target)
-`backend/tests/`: `*.Domain.Tests`, `*.Application.Tests` (xUnit, FluentAssertions, NSubstitute), `*.Api.IntegrationTests` (WebApplicationFactory + Testcontainers PostgreSQL). Test names: `Method_Scenario_ExpectedResult`.
+## Tests
+`backend/tests/`: `*.Domain.Tests`, `*.Application.Tests` (xUnit, AwesomeAssertions, NSubstitute), `*.Api.IntegrationTests` (WebApplicationFactory + Testcontainers PostgreSQL). Test names: `Method_Scenario_ExpectedResult`. AwesomeAssertions is the free fork of FluentAssertions (FluentAssertions v8+ is paid), so use it instead.
+
+- **Docker:** `*.Api.IntegrationTests` start a PostgreSQL container, so Docker must be running. Domain and Application tests do not need it.
+- **Skip vs fail:** integration tests use `[DockerFact]`/`[DockerTheory]`. Without Docker they are reported as *Skipped* with a reason. With env `REQUIRE_DOCKER=1` (or `true`) missing Docker is a *failure* with a clear message; the CI workflow (`.github/workflows/ci.yml`, added by the process PR) sets it so tests can never be skipped silently; until that workflow is merged, set it yourself. Set it locally to be sure the integration tests really ran.
+- **`Category=KnownSecurityHole`:** tests with this trait in `CatalogEndpointsTests` pin the current pre-part-4 hole (any authenticated, non-admin user can create/update/delete catalog data). They assert today's 201/200/204, which is NOT approved behavior. Do not use the trait to skip them (`--filter "Category!=KnownSecurityHole"` is not the way); they are meant to flip to 403 in part 4 of `docs/specs/backend-refactor.md`.
 
 ## Running
 `dotnet run --project backend/src/AnimeQuizTrainer.API` → Swagger at `http://localhost:5264/swagger`.

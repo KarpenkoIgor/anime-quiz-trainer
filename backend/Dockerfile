@@ -6,7 +6,7 @@ COPY src/AnimeQuizTrainer.Domain/AnimeQuizTrainer.Domain.csproj              src
 COPY src/AnimeQuizTrainer.Application/AnimeQuizTrainer.Application.csproj    src/AnimeQuizTrainer.Application/
 COPY src/AnimeQuizTrainer.Infrastructure/AnimeQuizTrainer.Infrastructure.csproj src/AnimeQuizTrainer.Infrastructure/
 COPY src/AnimeQuizTrainer.API/AnimeQuizTrainer.API.csproj                    src/AnimeQuizTrainer.API/
-RUN dotnet restore
+RUN dotnet restore src/AnimeQuizTrainer.API/AnimeQuizTrainer.API.csproj
 
 COPY . .
 RUN dotnet publish src/AnimeQuizTrainer.API/AnimeQuizTrainer.API.csproj \
