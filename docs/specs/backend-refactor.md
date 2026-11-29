@@ -136,7 +136,7 @@
 | 8 | Frontend: токен, refresh по 401, ошибки | frontend | M | Вход/выход/refresh работают, typecheck и lint без новых ошибок |
 | 9 | Переход на .NET 10 (SDK, пакеты, Docker-образы, документация) | backend / devops | M | Всё на `net10.0`, тесты зелёные, образ собирается и стартует |
 
-Выполнено: часть 0 — ветка `feat/backend-tests-scaffold` (PR: ссылка после публикации). Тесты: Domain.Tests 6, Application.Tests 81, Api.IntegrationTests 98; `dotnet build backend` без предупреждений.
+Выполнено: часть 0 — ветка `feat/backend-tests-scaffold` (PR [#19](https://github.com/KarpenkoIgor/anime-quiz-trainer/pull/19)). Тесты: Domain.Tests 6, Application.Tests 81, Api.IntegrationTests 98; `dotnet build backend` без предупреждений.
 
 Порядок: **0 → 9 → 1 → 2** обязательно последовательно (9 — сразу после 0, до переноса сервисов, чтобы не смешивать смену платформы с архитектурными изменениями); затем строгие анализаторы (Q4) отдельным `chore`-PR; 3 и 4 независимы друг от друга (можно параллельно после 2); 5 опирается на 0; 6 после 1; 7 в любой момент после 1; 8 после 3 и 4.
 
