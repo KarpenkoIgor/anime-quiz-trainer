@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY AnimeQuizTrainer.sln Directory.Build.props Directory.Packages.props ./
@@ -12,8 +12,11 @@ COPY . .
 RUN dotnet publish src/AnimeQuizTrainer.API/AnimeQuizTrainer.API.csproj \
     -c Release -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
+# Npgsql 10 tries GSS encryption by default and logs an error because the image has no libgssapi.
+# The database uses password authentication, so GSS is not needed.
+ENV PGGSSENCMODE=disable
 COPY --from=build /app/publish .
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "AnimeQuizTrainer.API.dll"]

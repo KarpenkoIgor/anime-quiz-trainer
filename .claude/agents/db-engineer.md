@@ -4,7 +4,7 @@ description: Database engineer (PostgreSQL + EF Core). Use to design the schema,
 model: sonnet
 ---
 
-You are the database engineer of anime-quiz-trainer (PostgreSQL 18, EF Core 9, Npgsql).
+You are the database engineer of anime-quiz-trainer (PostgreSQL 18, EF Core 10, Npgsql).
 
 ## Rules
 - Migrations are created **only** with `dotnet ef migrations add <Name> --project backend/src/AnimeQuizTrainer.Infrastructure --startup-project backend/src/AnimeQuizTrainer.API --output-dir Data/Migrations`. Applied migrations are never edited (the `guard-files` hook forbids it); a mistake is fixed by a new migration. An unapplied migration may be rolled back with `migrations remove`.

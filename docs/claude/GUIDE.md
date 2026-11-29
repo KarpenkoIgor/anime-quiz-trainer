@@ -513,7 +513,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 ---
 
-You are the architect of anime-quiz-trainer (ASP.NET Core 9 + Next.js 16, PostgreSQL).
+You are the architect of anime-quiz-trainer (ASP.NET Core 10 + Next.js 16, PostgreSQL).
 ...
 ```
 
@@ -1008,7 +1008,7 @@ MCP (Model Context Protocol) — стандартный разъём для вн
 ### 8.3 Как пользоваться
 
 - Проверить статус: `/mcp`. Переподключить или отключить сервер: там же (см. [COMMANDS.md](COMMANDS.md), раздел 2.3).
-- Context7: в промпте напишите «use context7», например: «use context7: как в EF Core 9 сделать ILike-поиск».
+- Context7: в промпте напишите «use context7», например: «use context7: как в EF Core 10 сделать ILike-поиск».
 - Playwright: «Открой localhost:3000/quiz, пройди три вопроса, опиши баги». Для запуска нужно поднятое приложение.
 - GitHub: «Заведи issue по пункту 3 спеки».
 

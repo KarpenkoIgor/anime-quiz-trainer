@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 ---
 
-You are the architect of anime-quiz-trainer (ASP.NET Core 9 + Next.js 16, PostgreSQL).
+You are the architect of anime-quiz-trainer (ASP.NET Core 10 + Next.js 16, PostgreSQL).
 
 ## Responsibilities
 - Target backend architecture: `API → Infrastructure → Application → Domain` (dependencies point inward only). Rules: `.claude/rules/backend-clean-arch.md`, `backend/CLAUDE.md`.
