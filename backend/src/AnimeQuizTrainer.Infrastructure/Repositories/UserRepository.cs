@@ -10,11 +10,17 @@ public class UserRepository(AppDbContext db) : IUserRepository
     public async Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await db.Users.FindAsync([id], ct);
 
-    public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default) =>
-        await db.Users.FirstOrDefaultAsync(u => u.Email == email.ToLower(), ct);
+    public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
+    {
+        var normalized = email.ToLowerInvariant();
+        return await db.Users.FirstOrDefaultAsync(u => u.Email == normalized, ct);
+    }
 
-    public async Task<bool> ExistsByEmailAsync(string email, CancellationToken ct = default) =>
-        await db.Users.AnyAsync(u => u.Email == email.ToLower(), ct);
+    public async Task<bool> ExistsByEmailAsync(string email, CancellationToken ct = default)
+    {
+        var normalized = email.ToLowerInvariant();
+        return await db.Users.AnyAsync(u => u.Email == normalized, ct);
+    }
 
     public async Task<bool> ExistsByUsernameAsync(string username, CancellationToken ct = default) =>
         await db.Users.AnyAsync(u => u.Username == username, ct);

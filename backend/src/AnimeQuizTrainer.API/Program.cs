@@ -19,7 +19,7 @@ builder.Services.AddControllers();
 // Normalize connection string: Railway/Heroku provide postgresql://user:pass@host:port/db
 // but Npgsql expects Host=...;Port=...;Username=...;Password=...;Database=...
 var rawConnStr = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
-if (rawConnStr.StartsWith("postgres://") || rawConnStr.StartsWith("postgresql://"))
+if (rawConnStr.StartsWith("postgres://", StringComparison.Ordinal) || rawConnStr.StartsWith("postgresql://", StringComparison.Ordinal))
 {
     var uri = new Uri(rawConnStr);
     var userInfo = uri.UserInfo.Split(':');

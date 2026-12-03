@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace AnimeQuizTrainer.API.Middleware;
 
-public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
+public partial class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
     {
@@ -12,10 +12,13 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Unhandled exception");
+            LogUnhandledException(ex);
             await HandleExceptionAsync(context, ex);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception")]
+    private partial void LogUnhandledException(Exception exception);
 
     private static Task HandleExceptionAsync(HttpContext context, Exception ex)
     {
