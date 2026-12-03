@@ -54,6 +54,11 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
 
+# Tests: Method_Scenario_ExpectedResult names and xUnit "...Collection" classes are intentional
+[backend/tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1711.severity = none
+
 [*.{json,yml,yaml}]
 indent_size = 2
 

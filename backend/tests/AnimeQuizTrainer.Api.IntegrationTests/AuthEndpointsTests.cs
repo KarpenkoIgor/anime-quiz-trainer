@@ -15,7 +15,7 @@ public class AuthEndpointsTests(PostgresFixture fixture) : ApiTestBase(fixture)
     private static RegisterRequest NewRegisterRequest(string name = "alice", string email = "alice@example.com") =>
         new(name, email, DefaultPassword);
 
-    private async Task<AuthResponse> ReadAuthAsync(HttpResponseMessage response) =>
+    private static async Task<AuthResponse> ReadAuthAsync(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
 
     [DockerFact]

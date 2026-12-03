@@ -24,7 +24,7 @@ public class AuthService(
         var user = new User
         {
             Username = request.Username,
-            Email = request.Email.ToLower(),
+            Email = request.Email.ToLowerInvariant(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password)
         };
 

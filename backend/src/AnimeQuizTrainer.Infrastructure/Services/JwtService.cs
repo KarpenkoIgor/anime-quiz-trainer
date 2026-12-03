@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -13,8 +14,8 @@ public class JwtService(IConfiguration config)
     private readonly string _secretKey = config["Jwt:SecretKey"]!;
     private readonly string _issuer = config["Jwt:Issuer"]!;
     private readonly string _audience = config["Jwt:Audience"]!;
-    private readonly int _accessExpirationMinutes = int.Parse(config["Jwt:AccessTokenExpirationMinutes"]!);
-    private readonly int _refreshExpirationDays = int.Parse(config["Jwt:RefreshTokenExpirationDays"]!);
+    private readonly int _accessExpirationMinutes = int.Parse(config["Jwt:AccessTokenExpirationMinutes"]!, CultureInfo.InvariantCulture);
+    private readonly int _refreshExpirationDays = int.Parse(config["Jwt:RefreshTokenExpirationDays"]!, CultureInfo.InvariantCulture);
 
     public (string token, DateTime expiresAt) GenerateAccessToken(User user)
     {
@@ -27,7 +28,7 @@ public class JwtService(IConfiguration config)
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim("username", user.Username),
-            new Claim("isAdmin", user.IsAdmin.ToString().ToLower()),
+            new Claim("isAdmin", user.IsAdmin.ToString().ToLowerInvariant()),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 

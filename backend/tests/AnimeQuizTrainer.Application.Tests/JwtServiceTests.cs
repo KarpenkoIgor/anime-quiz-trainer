@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using AnimeQuizTrainer.Domain.Entities;
@@ -26,8 +27,8 @@ public class JwtServiceTests
         ["Jwt:SecretKey"] = SecretKey,
         ["Jwt:Issuer"] = Issuer,
         ["Jwt:Audience"] = Audience,
-        ["Jwt:AccessTokenExpirationMinutes"] = AccessMinutes.ToString(),
-        ["Jwt:RefreshTokenExpirationDays"] = RefreshDays.ToString()
+        ["Jwt:AccessTokenExpirationMinutes"] = AccessMinutes.ToString(CultureInfo.InvariantCulture),
+        ["Jwt:RefreshTokenExpirationDays"] = RefreshDays.ToString(CultureInfo.InvariantCulture)
     };
 
     private static JwtService CreateSut(Dictionary<string, string?>? settings = null)
