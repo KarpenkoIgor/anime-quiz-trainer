@@ -35,13 +35,16 @@ public class QuizEndpointsTests(PostgresFixture fixture) : ApiTestBase(fixture)
         var action = new Tag { Name = "action" };
         var drama = new Tag { Name = "drama" };
 
-        Song NewSong(string title, SongType type, Difficulty difficulty, double? start, double chorus, params Tag[] tags)
+        Song NewSong(int idOrder, string title, SongType type, Difficulty difficulty, double? start, double chorus, params Tag[] tags)
         {
-            var anime = new Anime { Title = title };
+            // Ids and insertion order are B, A, C: neither that order nor its reverse starts with the first title.
+            var id = new Guid(idOrder, 0, 0, new byte[8]);
+            var anime = new Anime { Id = id, Title = title };
             anime.AnimeTags.AddRange(tags.Select(t => new AnimeTag { Tag = t }));
             return new Song
             {
-                AnimeEntry = new AnimeEntry { Title = title, Type = AnimeType.TV, Anime = anime },
+                Id = id,
+                AnimeEntry = new AnimeEntry { Id = id, Title = title, Type = AnimeType.TV, Anime = anime },
                 Artist = artist,
                 SongTitle = title,
                 YoutubeUrl = "https://www.youtube.com/watch?v=abc",
@@ -53,11 +56,14 @@ public class QuizEndpointsTests(PostgresFixture fixture) : ApiTestBase(fixture)
             };
         }
 
-        var first = NewSong("A", SongType.Opening, Difficulty.Easy, 12, 40, action);
-        var second = NewSong("B", SongType.Ending, Difficulty.Hard, null, 50, drama);
-        var third = NewSong("C", SongType.Opening, Difficulty.Hard, 5, 60);
-        db.AddRange(first, second, third);
-        await db.SaveChangesAsync();
+        var first = NewSong(2, "A", SongType.Opening, Difficulty.Easy, 12, 40, action);
+        var second = NewSong(1, "B", SongType.Ending, Difficulty.Hard, null, 50, drama);
+        var third = NewSong(3, "C", SongType.Opening, Difficulty.Hard, 5, 60);
+        foreach (var song in new[] { second, first, third })
+        {
+            db.Add(song);
+            await db.SaveChangesAsync();
+        }
         return new Catalog(first, second, third, action.Id, drama.Id);
     });
 
@@ -89,7 +95,7 @@ public class QuizEndpointsTests(PostgresFixture fixture) : ApiTestBase(fixture)
     }
 
     private Task<long> QuizPositionAsync(Guid userId) =>
-        WithDbAsync(db => db.Users.Where(u => u.Id == userId).Select(u => (long)u.QuizPosition).SingleAsync());
+        WithDbAsync(db => db.Users.Where(u => u.Id == userId).Select(u => u.QuizPosition).SingleAsync());
 
     private Task<int> SeedProgressAsync(Guid userId, Guid songId, double ease, long? nextShow, int reviews) =>
         WithDbAsync(db =>
@@ -309,6 +315,7 @@ public class QuizEndpointsTests(PostgresFixture fixture) : ApiTestBase(fixture)
         next.Song.Id.Should().Be(catalog.Second.Id);
         next.IsNew.Should().BeFalse();
         next.ReviewCount.Should().Be(4);
+        (await QuizPositionAsync(auth.User.Id)).Should().Be(1);
     }
 
     [DockerFact]
@@ -324,6 +331,7 @@ public class QuizEndpointsTests(PostgresFixture fixture) : ApiTestBase(fixture)
 
         next.Song.Id.Should().Be(catalog.Second.Id);
         next.IsNew.Should().BeFalse();
+        (await QuizPositionAsync(auth.User.Id)).Should().Be(1);
     }
 
     // ── progress ─────────────────────────────────────────────────────────────

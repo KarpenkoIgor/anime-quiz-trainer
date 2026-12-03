@@ -17,7 +17,8 @@ public class TokenValidationTests(PostgresFixture fixture) : ApiTestBase(fixture
         string key = ApiFactory.SecretKey,
         string issuer = ApiFactory.Issuer,
         string audience = ApiFactory.Audience,
-        int expiresInMinutes = 5)
+        int expiresInMinutes = 5,
+        bool signed = true)
     {
         var auth = await RegisterAsync();
         var token = new JwtSecurityToken(
@@ -26,8 +27,9 @@ public class TokenValidationTests(PostgresFixture fixture) : ApiTestBase(fixture
             [new Claim(JwtRegisteredClaimNames.Sub, auth.User.Id.ToString())],
             notBefore: DateTime.UtcNow.AddHours(-1),
             expires: DateTime.UtcNow.AddMinutes(expiresInMinutes),
-            signingCredentials: new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha256));
+            signingCredentials: signed
+                ? new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha256)
+                : null);
 
         using var client = CreateClientWithToken(new JwtSecurityTokenHandler().WriteToken(token));
         return (await client.GetAsync(ProtectedRoute)).StatusCode;
@@ -44,6 +46,10 @@ public class TokenValidationTests(PostgresFixture fixture) : ApiTestBase(fixture
     [DockerFact]
     public async Task ProtectedEndpoint_WrongSigningKey_Returns401() =>
         (await CallWithTokenAsync(key: "another-secret-key-0123456789-abcdefghijkl")).Should().Be(HttpStatusCode.Unauthorized);
+
+    [DockerFact]
+    public async Task ProtectedEndpoint_UnsignedToken_Returns401() =>
+        (await CallWithTokenAsync(signed: false)).Should().Be(HttpStatusCode.Unauthorized);
 
     [DockerFact]
     public async Task ProtectedEndpoint_WrongIssuer_Returns401() =>
