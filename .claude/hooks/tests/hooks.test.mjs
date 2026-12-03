@@ -95,5 +95,82 @@ for (const [name, ev, code, sub] of cases) {
   }
 }
 
+// guard-bash must check the branch of the tree the command runs in, not of the project directory.
+{
+  const tmp = mkdtempSync(join(tmpdir(), 'aqt-guard-')).replace(/\\/g, '/');
+  try {
+    // Two repositories with a worktree each: main dir on main + feature worktree, and the reverse.
+    const make = (name, dirBranch, treeBranch) => {
+      const dir = `${tmp}/${name}`;
+      const tree = `${tmp}/${name} wt`;
+      mkdirSync(dir);
+      const g = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+      g('init', '-q', '-b', 'main');
+      g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'init');
+      if (dirBranch !== 'main') g('switch', '-q', '-c', dirBranch);
+      g('worktree', 'add', '-q', ...(treeBranch === 'main' ? [tree, 'main'] : ['-b', treeBranch, tree]));
+      return { dir, tree };
+    };
+    const a = make('a', 'main', 'chore/x');
+    const b = make('b', 'feat/y', 'main');
+    // Git Bash spells D:/x as /d/x.
+    const msys = (p) => (process.platform === 'win32' ? p.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`) : p);
+    const commit = 'git commit -m x';
+
+    const treeCases = [
+      // [project dir, shell cwd, command, expected exit]
+      [a.dir, a.tree, commit, 0],
+      [a.dir, a.dir, commit, 2],
+      [a.dir, a.dir, `cd "${a.tree}" && ${commit}`, 0],
+      [a.dir, a.dir, `cd '${msys(a.tree)}' && ${commit}`, 0],
+      [a.dir, a.dir, `cd "../a wt"; ${commit}`, 0],
+      [a.dir, a.dir, `git -C "${a.tree}" commit -m x`, 0],
+      [a.dir, a.tree, `git -C "${a.dir}" commit -m x`, 2],
+      [a.dir, a.tree, `cd "${a.dir}" && ${commit}`, 2],
+      [b.dir, b.tree, commit, 2],
+      [b.dir, b.dir, `cd "${b.tree}" && ${commit}`, 2],
+      [b.dir, b.dir, `git -C "${b.tree}" commit -m x`, 2],
+      [b.dir, b.tree, 'git push', 2],
+      [b.dir, b.dir, `git -C "${b.tree}" push`, 2],
+      // The directory cannot be known for sure: ask the user instead of guessing.
+      [a.dir, a.tree, `cd "${a.dir}" 2>/dev/null && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "${a.dir}" >/dev/null && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd -P "${a.dir}" && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `pushd "${a.dir}" && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `popd && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `(cd "${a.dir}" && ${commit})`, 0, '"ask"'],
+      [a.dir, a.tree, `{ cd "${a.dir}"; ${commit}; }`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "${a.dir}" # comment
+${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd - && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "$MAIN" && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd ../missing && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "$MAIN" && cd sub && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `git -C "$MAIN" commit -m x`, 0, '"ask"'],
+      [a.dir, a.tree, `git --git-dir="${a.dir}"/.git commit -m x`, 0, '"ask"'],
+      [a.dir, a.tree, `git --work-tree "${a.dir}" commit -m x`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "$MAIN" && git push`, 0, '"ask"'],
+      [a.dir, a.dir, `cd "$SOMEWHERE" && ${commit}`, 0, '"ask"'],
+      [a.dir, tmp, commit, 0, '"ask"'],
+      // A later literal absolute cd makes the directory known again.
+      [a.dir, a.tree, `cd "$MAIN" && cd "${a.dir}" && ${commit}`, 2],
+    ];
+
+    for (const [project, cwd, command, code, sub = ''] of treeCases) {
+      const r = spawnSync('node', [hook('guard-bash')], {
+        input: JSON.stringify({ ...bash(command), cwd }),
+        encoding: 'utf8',
+        env: { ...process.env, CLAUDE_PROJECT_DIR: project },
+      });
+      const ok = r.status === code && r.stdout.includes('"ask"') === (sub !== '');
+      if (!ok) failed++;
+      const label = `${cwd.slice(tmp.length + 1)}$ ${command.replaceAll(tmp, '').replaceAll(msys(tmp), '')}`;
+      console.log(`${ok ? 'PASS' : 'FAIL'} guard-bash worktree [exit ${r.status}, want ${code}] ${label}`);
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED');
 process.exit(failed ? 1 : 0);

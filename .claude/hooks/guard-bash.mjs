@@ -5,11 +5,15 @@
 //
 // Denied:  force-push, push to main/master, commit directly on main, --no-verify,
 //          rm -rf of root/home/current dir, reading .env via shell.
-// Asked:   any other git push (publishing happens only on the user's command),
+// Asked:   commit/push when the directory it runs in cannot be determined,
+//          any other git push (publishing happens only on the user's command),
 //          reset --hard, clean -f, checkout -- / restore (discarding edits),
 //          dotnet ef database update|drop (applying to a DB).
 
-import { ask, currentBranch, deny, readEvent } from './lib.mjs';
+import { statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { isAbsolute, resolve } from 'node:path';
+import { ask, currentBranch, deny, projectDir, readEvent } from './lib.mjs';
 
 const event = readEvent();
 const cmd = String(event.tool_input?.command ?? '');
@@ -17,7 +21,36 @@ if (!cmd) process.exit(0);
 
 // Split compound commands (a && b; c | d) into simple ones and check each separately.
 const parts = cmd.split(/&&|\|\||;|\n/).map((s) => s.trim()).filter(Boolean);
-const branch = currentBranch();
+
+// Branch checks look at the tree the command runs in: the shell's cwd, moved by
+// `cd` and `git -C`. null means "cannot tell" (a variable, pushd, a subshell, a
+// directory not created yet): then the user is asked instead of guessing.
+function enter(from, arg = '~') {
+  let path = arg.replace(/^(["'])(.*)\1$/, '$2').replace(/^~(?=$|\/)/, () => homedir());
+  // Git Bash spells D:/x as /d/x.
+  if (process.platform === 'win32') path = path.replace(/^\/([a-z])(?=$|\/)/i, '$1:/');
+  if (from === null && !isAbsolute(path)) return null;
+  const to = resolve(from ?? '', path);
+  try {
+    return statSync(to).isDirectory() ? to : null;
+  } catch {
+    return null;
+  }
+}
+
+// Only global options (before the subcommand) count: `commit -C <rev>` is something else.
+function gitDir(from, part) {
+  const words = part.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+  let dir = from;
+  for (let i = words.indexOf('git') + 1; i < words.length && words[i].startsWith('-'); i++) {
+    if (/^--(git-dir|work-tree)(=|$)/.test(words[i])) return null;
+    if (words[i] === '-C') dir = enter(dir, words[++i]);
+    else if (words[i] === '-c') i++;
+  }
+  return dir;
+}
+
+let cwd = event.cwd || projectDir();
 
 // `push` must be the git subcommand (global options may precede it), so that
 // `git stash push` or a commit message mentioning "push" stays silent.
@@ -29,6 +62,16 @@ const questions = [];
 
 for (const part of parts) {
   const isGit = /^(sudo\s+)?git\s/.test(part);
+  // Only a plain `cd <dir>` is followed; any other way of changing directory is "cannot tell".
+  if (/^[({\s]*((builtin|command)\s+)?(cd|pushd|popd)\b/.test(part)) {
+    const cd = /^cd(?:\s+--)?(?:\s+("[^"]*"|'[^']*'|[^\s"']+))?\s*$/.exec(part);
+    cwd = cd ? enter(cwd, cd[1]) : null;
+  }
+  const dir = isGit ? gitDir(cwd, part) : null;
+  const branch = dir ? currentBranch(dir) : '';
+  if (isGit && !branch && (gitPush.test(part) || /\bcommit\b/.test(part))) {
+    questions.push('Не удалось определить, в какой папке и на какой ветке выполнится git. Убедитесь, что это не main.');
+  }
 
   if (gitPush.test(part)) {
     if (/(--force\b|--force-with-lease|\s-f(\s|$)|--mirror|\s\+\S)/.test(part)) {
