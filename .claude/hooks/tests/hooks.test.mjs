@@ -132,18 +132,37 @@ for (const [name, ev, code, sub] of cases) {
       [b.dir, b.dir, `git -C "${b.tree}" commit -m x`, 2],
       [b.dir, b.tree, 'git push', 2],
       [b.dir, b.dir, `git -C "${b.tree}" push`, 2],
-      // A directory that cannot be resolved keeps the previous one (fail closed on main).
-      [a.dir, a.dir, `cd "$SOMEWHERE" && ${commit}`, 2],
-      [a.dir, a.dir, `cd ../missing && ${commit}`, 2],
+      // The directory cannot be known for sure: ask the user instead of guessing.
+      [a.dir, a.tree, `cd "${a.dir}" 2>/dev/null && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "${a.dir}" >/dev/null && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd -P "${a.dir}" && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `pushd "${a.dir}" && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `popd && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `(cd "${a.dir}" && ${commit})`, 0, '"ask"'],
+      [a.dir, a.tree, `{ cd "${a.dir}"; ${commit}; }`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "${a.dir}" # comment
+${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd - && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "$MAIN" && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd ../missing && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "$MAIN" && cd sub && ${commit}`, 0, '"ask"'],
+      [a.dir, a.tree, `git -C "$MAIN" commit -m x`, 0, '"ask"'],
+      [a.dir, a.tree, `git --git-dir="${a.dir}"/.git commit -m x`, 0, '"ask"'],
+      [a.dir, a.tree, `git --work-tree "${a.dir}" commit -m x`, 0, '"ask"'],
+      [a.dir, a.tree, `cd "$MAIN" && git push`, 0, '"ask"'],
+      [a.dir, a.dir, `cd "$SOMEWHERE" && ${commit}`, 0, '"ask"'],
+      [a.dir, tmp, commit, 0, '"ask"'],
+      // A later literal absolute cd makes the directory known again.
+      [a.dir, a.tree, `cd "$MAIN" && cd "${a.dir}" && ${commit}`, 2],
     ];
 
-    for (const [project, cwd, command, code] of treeCases) {
+    for (const [project, cwd, command, code, sub = ''] of treeCases) {
       const r = spawnSync('node', [hook('guard-bash')], {
         input: JSON.stringify({ ...bash(command), cwd }),
         encoding: 'utf8',
         env: { ...process.env, CLAUDE_PROJECT_DIR: project },
       });
-      const ok = r.status === code;
+      const ok = r.status === code && r.stdout.includes('"ask"') === (sub !== '');
       if (!ok) failed++;
       const label = `${cwd.slice(tmp.length + 1)}$ ${command.replaceAll(tmp, '').replaceAll(msys(tmp), '')}`;
       console.log(`${ok ? 'PASS' : 'FAIL'} guard-bash worktree [exit ${r.status}, want ${code}] ${label}`);
