@@ -56,8 +56,8 @@ export function projectDir() {
   return process.env.CLAUDE_PROJECT_DIR || process.cwd();
 }
 
-export function currentBranch() {
-  return git(['rev-parse', '--abbrev-ref', 'HEAD']);
+export function currentBranch(cwd) {
+  return git(['rev-parse', '--abbrev-ref', 'HEAD'], cwd);
 }
 
 /** Normalizes a path to forward slashes. */
