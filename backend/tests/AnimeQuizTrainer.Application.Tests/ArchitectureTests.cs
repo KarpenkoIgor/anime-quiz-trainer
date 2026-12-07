@@ -14,34 +14,36 @@ public class ArchitectureTests
     private static readonly Assembly DomainAssembly = typeof(Song).Assembly;
 
     // IAuthService is still implemented in Infrastructure; it moves in part 2 of docs/specs/backend-refactor.md.
+    // Sub-namespaces count too, so moving a contract into a subfolder does not drop it from the check.
     private static IEnumerable<Type> ServiceContracts() => ApplicationAssembly.GetExportedTypes()
-        .Where(t => t.IsInterface && t.Namespace == typeof(IQuizService).Namespace && t != typeof(IAuthService));
+        .Where(t => t.IsInterface
+            && $"{t.Namespace}.".StartsWith($"{typeof(IQuizService).Namespace}.", StringComparison.Ordinal)
+            && t != typeof(IAuthService));
 
     private static IEnumerable<string> References(Assembly assembly) =>
         assembly.GetReferencedAssemblies().Select(a => a.Name!);
 
-    [Fact]
-    public void Domain_References_NoOtherLayerOrFramework() =>
-        References(DomainAssembly).Should().OnlyContain(name => name.StartsWith("System.", StringComparison.Ordinal));
+    // System.IdentityModel.* is a JWT library despite its prefix.
+    private static bool IsBaseLibrary(string name) =>
+        name.StartsWith("System.", StringComparison.Ordinal)
+        && !name.StartsWith("System.IdentityModel", StringComparison.Ordinal);
 
     [Fact]
-    public void Application_References_NoOuterLayerOrInfrastructureLibrary()
+    public void Domain_References_OnlyTheBaseLibrary() =>
+        References(DomainAssembly).Should().OnlyContain(name => IsBaseLibrary(name));
+
+    // An allow list: a new dependency of Application has to be added here on purpose.
+    [Fact]
+    public void Application_References_OnlyDomainAndAbstractions()
     {
-        string[] forbidden =
+        string[] allowed =
         [
-            "AnimeQuizTrainer.Infrastructure",
-            "AnimeQuizTrainer.API",
-            "Microsoft.AspNetCore",
-            "Microsoft.EntityFrameworkCore",
-            "Microsoft.Extensions.Configuration",
-            "Npgsql",
-            "BCrypt",
-            "Microsoft.IdentityModel",
-            "System.IdentityModel"
+            "AnimeQuizTrainer.Domain",
+            "Microsoft.Extensions.DependencyInjection.Abstractions"
         ];
 
-        References(ApplicationAssembly).Should().NotContain(
-            name => forbidden.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal)));
+        References(ApplicationAssembly).Should().OnlyContain(
+            name => IsBaseLibrary(name) || allowed.Contains(name));
     }
 
     [Fact]
@@ -52,6 +54,7 @@ public class ArchitectureTests
         ServiceContracts().Should().NotBeEmpty().And.OnlyContain(contract => services.Any(d =>
             d.ServiceType == contract
             && d.Lifetime == ServiceLifetime.Scoped
-            && d.ImplementationType!.Assembly == ApplicationAssembly));
+            && d.ImplementationType != null
+            && d.ImplementationType.Assembly == ApplicationAssembly));
     }
 }
