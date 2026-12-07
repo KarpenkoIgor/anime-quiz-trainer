@@ -1,6 +1,6 @@
 using AnimeQuizTrainer.Application.Interfaces;
+using AnimeQuizTrainer.Application.Services;
 using AnimeQuizTrainer.Domain.Entities;
-using AnimeQuizTrainer.Infrastructure.Services;
 using NSubstitute;
 
 namespace AnimeQuizTrainer.Application.Tests;

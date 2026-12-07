@@ -32,14 +32,6 @@ public static class ServiceCollectionExtensions
         // Services
         services.AddScoped<JwtService>();
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<IFranchiseService, FranchiseService>();
-        services.AddScoped<IAnimeService, AnimeService>();
-        services.AddScoped<IAnimeEntryService, AnimeEntryService>();
-        services.AddScoped<ISongService, SongService>();
-        services.AddScoped<IArtistService, ArtistService>();
-        services.AddScoped<ITagService, TagService>();
-        services.AddScoped<IQuizService, QuizService>();
-        services.AddScoped<IProgressService, ProgressService>();
 
         return services;
     }

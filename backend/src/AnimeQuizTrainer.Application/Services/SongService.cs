@@ -2,10 +2,9 @@ using AnimeQuizTrainer.Application.DTOs.Artist;
 using AnimeQuizTrainer.Application.DTOs.Common;
 using AnimeQuizTrainer.Application.DTOs.Song;
 using AnimeQuizTrainer.Application.Interfaces;
-using AnimeQuizTrainer.Application.Services;
 using AnimeQuizTrainer.Domain.Entities;
 
-namespace AnimeQuizTrainer.Infrastructure.Services;
+namespace AnimeQuizTrainer.Application.Services;
 
 public class SongService(
     ISongRepository songs,

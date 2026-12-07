@@ -683,7 +683,7 @@ You are the architect of anime-quiz-trainer (ASP.NET Core 10 + Next.js 16, Postg
 ```
 Используй агента qa-engineer. Задача: воспроизведи баг «пользователь на позиции 0 получает один и тот же трек подряд»
 падающим тестом в backend/tests (QuizService.ApplyReview или связанный сценарий).
-Сервис находится в backend/src/AnimeQuizTrainer.Infrastructure/Services/QuizService.cs (это известный долг: сервисы должны быть в Application).
+Сервис находится в backend/src/AnimeQuizTrainer.Application/Services/QuizService.cs.
 Тест должен называться Method_Scenario_ExpectedResult. Продуктовый код не меняй.
 Формат: таблица «сценарий → ожидание → уровень теста», результат dotnet test, шаги воспроизведения.
 ```

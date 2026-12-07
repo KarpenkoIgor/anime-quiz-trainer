@@ -1,10 +1,9 @@
 using AnimeQuizTrainer.Application.DTOs.AnimeEntry;
 using AnimeQuizTrainer.Application.DTOs.Common;
 using AnimeQuizTrainer.Application.Interfaces;
-using AnimeQuizTrainer.Application.Services;
 using AnimeQuizTrainer.Domain.Entities;
 
-namespace AnimeQuizTrainer.Infrastructure.Services;
+namespace AnimeQuizTrainer.Application.Services;
 
 public class AnimeEntryService(
     IAnimeEntryRepository entries,
