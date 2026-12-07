@@ -19,8 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AnimeQuizTrainer.Application\AnimeQuizTrainer.Application.csproj" />
-    <!-- TEMPORARY: the Infrastructure reference is removed in part 1 of docs/specs/backend-refactor.md,
-         when services move from Infrastructure to Application. -->
+    <!-- TEMPORARY: only JwtServiceTests still needs Infrastructure; resolve in part 2 of
+         docs/specs/backend-refactor.md, when JwtService gets its ITokenService interface. -->
     <ProjectReference Include="..\..\src\AnimeQuizTrainer.Infrastructure\AnimeQuizTrainer.Infrastructure.csproj" />
   </ItemGroup>
 

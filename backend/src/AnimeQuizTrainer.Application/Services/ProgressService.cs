@@ -1,8 +1,7 @@
 using AnimeQuizTrainer.Application.DTOs.Progress;
 using AnimeQuizTrainer.Application.Interfaces;
-using AnimeQuizTrainer.Application.Services;
 
-namespace AnimeQuizTrainer.Infrastructure.Services;
+namespace AnimeQuizTrainer.Application.Services;
 
 public class ProgressService(
     IProgressRepository progress,

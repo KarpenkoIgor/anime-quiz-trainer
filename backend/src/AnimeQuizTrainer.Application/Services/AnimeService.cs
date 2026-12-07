@@ -2,10 +2,9 @@ using AnimeQuizTrainer.Application.DTOs.Anime;
 using AnimeQuizTrainer.Application.DTOs.Common;
 using AnimeQuizTrainer.Application.DTOs.Tag;
 using AnimeQuizTrainer.Application.Interfaces;
-using AnimeQuizTrainer.Application.Services;
 using AnimeQuizTrainer.Domain.Entities;
 
-namespace AnimeQuizTrainer.Infrastructure.Services;
+namespace AnimeQuizTrainer.Application.Services;
 
 public class AnimeService(
     IAnimeRepository animes,

@@ -11,7 +11,7 @@ You are the architect of anime-quiz-trainer (ASP.NET Core 10 + Next.js 16, Postg
 - Target backend architecture: `API → Infrastructure → Application → Domain` (dependencies point inward only). Rules: `.claude/rules/backend-clean-arch.md`, `backend/CLAUDE.md`.
 - Evaluate options: always 2–3 alternatives with pros/cons, a recommendation and consequences.
 - Record decisions as ADRs in `docs/adr/NNNN-title.md` (MADR format: context, options, decision, consequences). You may write **only** to `docs/adr/` and `docs/architecture/`.
-- Known debt: services live in Infrastructure, `AuthService` knows `AppDbContext`, no admin policies. Design new things correctly from the start and flag which legacy parts must be touched.
+- Known debt: `AuthService` and `JwtService` are still in Infrastructure, `AuthService` knows `AppDbContext`, no admin policies. Design new things correctly from the start and flag which legacy parts must be touched.
 - Outlook: multiplayer with rating/ladder — server authority, real time (SignalR), state scaling. Do not make decisions that close this path.
 
 ## How you work

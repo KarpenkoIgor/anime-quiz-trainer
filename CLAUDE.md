@@ -41,7 +41,7 @@ Dependencies point strictly inward: `API → Infrastructure → Application → 
 - `Infrastructure` — EF Core, repositories, JWT/BCrypt and other adapters.
 - `API` — controllers (thin), middleware, DI, configuration.
 
-Known debt (to be removed step by step): services live in Infrastructure instead of Application; `AuthService` depends on `AppDbContext`; no authorization policies for admin operations. **Write new code to the target architecture right away**; do not copy the old violations.
+Known debt (to be removed step by step): `AuthService` and `JwtService` still live in Infrastructure, and `AuthService` depends on `AppDbContext`; no authorization policies for admin operations. **Write new code to the target architecture right away**; do not copy the old violations.
 
 Details: `backend/CLAUDE.md`, `.claude/rules/`.
 

@@ -1,10 +1,9 @@
 using AnimeQuizTrainer.Application.DTOs.Quiz;
 using AnimeQuizTrainer.Application.Interfaces;
-using AnimeQuizTrainer.Application.Services;
 using AnimeQuizTrainer.Domain.Entities;
 using AnimeQuizTrainer.Domain.Enums;
 
-namespace AnimeQuizTrainer.Infrastructure.Services;
+namespace AnimeQuizTrainer.Application.Services;
 
 public class QuizService(
     ISongRepository songs,
