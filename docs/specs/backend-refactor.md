@@ -142,7 +142,7 @@
 
 Выполнено: строгие анализаторы (Q4) — ветка `chore/strict-analyzers` (PR [#54](https://github.com/KarpenkoIgor/anime-quiz-trainer/pull/54)).
 
-Выполнено: часть 1 — ветка `chore/services-to-application`. Восемь сервисов в `Application`; `AuthService` и `JwtService` остаются до части 2, поэтому `Application.Tests` пока ссылается на `Infrastructure` ради `JwtServiceTests`.
+Выполнено: часть 1 — ветка `chore/services-to-application` (PR [#57](https://github.com/KarpenkoIgor/anime-quiz-trainer/pull/57)). Восемь сервисов в `Application`; `AuthService` и `JwtService` остаются до части 2, поэтому `Application.Tests` пока ссылается на `Infrastructure` ради `JwtServiceTests`.
 
 Задачи на GitHub (этапы описаны в `docs/process.md`):
 
