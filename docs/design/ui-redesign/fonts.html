@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шрифт заголовков: три варианта</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&family=Russo+One&family=Unbounded:wght@700&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: #0D0B1A; color: #F4F2FF; font: 16px/1.5 system-ui, sans-serif; }
+  main { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  section { background: #17142B; border-radius: 16px; padding: 24px; }
+  .label { color: #3DE1F5; margin: 0 0 16px; }
+  .brand { color: #FF4FA3; font-size: 22px; margin: 0 0 20px; }
+  h2 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  h3 { font-size: 19px; margin: 24px 0 4px; }
+  p { color: #B9B3D9; margin: 0 0 16px; }
+  .btn { display: inline-block; background: #FF4FA3; color: #16071F; font-weight: 700; border-radius: 12px; padding: 12px 20px; }
+  .a .head { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 700; }
+  .b .head { font-family: 'Exo 2', system-ui, sans-serif; font-weight: 800; }
+  .c .head { font-family: 'Russo One', system-ui, sans-serif; font-weight: 400; }
+</style>
+</head>
+<body>
+<p>Меняется только шрифт названия сайта и заголовков. Нужен интернет: шрифты берутся из Google Fonts.</p>
+<main></main>
+<template>
+  <section>
+    <p class="label"></p>
+    <p class="brand head">AQ★TRAINER</p>
+    <h2 class="head">Guess the anime opening</h2>
+    <h2 class="head">Угадай аниме по опенингу</h2>
+    <p>Listen to a short clip, pick the anime, season and number. Слушай отрывок и выбирай аниме, сезон и номер.</p>
+    <span class="btn">▶ Start quiz</span>
+    <h3 class="head">Attack on Titan</h3>
+    <p>Shingeki no Kyojin · Season 2 · OP 1</p>
+    <h3 class="head">Прогресс · 48 / 7 / 215</h3>
+  </section>
+</template>
+<script>
+  const variants = [['a', '1. Unbounded: широкий, «игровой»'], ['b', '2. Exo 2: спортивный, чуть футуристичный'], ['c', '3. Russo One: плотный, крупный']];
+  for (const [cls, name] of variants) {
+    const node = document.querySelector('template').content.firstElementChild.cloneNode(true);
+    node.className = cls;
+    node.querySelector('.label').textContent = name;
+    document.querySelector('main').append(node);
+  }
+</script>
+</body>
+</html>

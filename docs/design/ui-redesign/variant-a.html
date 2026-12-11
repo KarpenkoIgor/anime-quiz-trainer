@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МАКЕТ A «Сцена» — редизайн Anime Quiz Trainer</title>
+<style>
+:root{--bg:#0D0B1A;--surface:#17142B;--surface2:#221D3D;--text:#F4F2FF;--muted:#B9B3D9;--pink:#FF4FA3;--onpink:#16071F;--violet:#A78BFA;--cyan:#3DE1F5;--success:#4ADE9B;--error:#FF7A85;--warn:#FFC857;--line:#6F679E}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 50% -120px,rgba(167,139,250,.16),transparent),var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;overflow-wrap:anywhere}
+a{color:var(--cyan)}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:0 0 8px;font-weight:800}
+h1:focus{outline:none}
+h2{font-size:1.2rem;margin:0 0 8px}
+h3{font-size:1rem;margin:16px 0 8px;color:var(--cyan)}
+p{margin:0 0 12px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--violet)}
+.btn.primary{background:linear-gradient(90deg,var(--pink),var(--violet));color:var(--onpink);border:0;box-shadow:0 0 18px rgba(255,79,163,.45);font-weight:800}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:var(--error);color:var(--error)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--violet);color:var(--onpink);border-color:var(--violet);font-weight:700}
+.chip[aria-pressed="true"]::before{content:"✓ "}
+.tag{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;border:1px solid currentColor}
+.cyan{color:var(--cyan)}.ok{color:var(--success)}.bad{color:var(--error)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+.hint{font-size:.88rem;color:var(--muted);margin:4px 0 0}
+.card{background:var(--surface);border:1px solid rgba(167,139,250,.28);border-radius:20px;padding:20px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.center{text-align:center}.center .row{justify-content:center}
+.grow{flex:1;min-width:0}
+.field{display:block;width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+label.lbl{display:block;font-weight:700;margin-bottom:6px}
+.alert{border:1px solid currentColor;border-left-width:6px;border-radius:14px;padding:12px 16px;margin-bottom:16px;background:var(--surface)}
+.alert .txt{color:var(--text)}
+.sk{border-radius:14px;background:var(--surface2);height:56px;margin-bottom:12px;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* mockup toolbar */
+#mock{background:#000;border-bottom:3px dashed var(--warn);padding:6px 12px;font-size:.85rem}
+#mock strong{color:var(--warn)}
+#mock select,#mock button{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-height:32px;max-width:100%}
+#mock label{display:inline-flex;gap:4px;align-items:center}
+#mock table{border-collapse:collapse}#mock td,#mock th{border:1px solid var(--line);padding:2px 8px;text-align:left}
+
+/* app header */
+header{border-bottom:1px solid rgba(167,139,250,.28);background:rgba(23,20,43,.92)}
+.bar{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.04em;margin-right:8px;background:transparent;border:0;min-height:44px;cursor:pointer;color:var(--pink)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav{min-height:44px;padding:8px 12px;border:0;border-bottom:3px solid transparent;background:transparent;cursor:pointer;color:var(--muted);font-weight:600}
+.nav[aria-current="page"]{color:var(--text);border-bottom-color:var(--pink)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lang button{min-width:44px;min-height:44px;border:0;background:transparent;cursor:pointer;color:var(--muted);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--cyan);color:var(--onpink)}
+.burger{display:none}
+.user{position:relative}.user summary{list-style:none}.user>div{position:absolute;right:0;top:52px;z-index:5;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:8px;white-space:nowrap}
+@media (max-width:560px){.uname{display:none}}
+@media (max-width:860px){
+ .burger{display:inline-flex}
+ nav{display:none;order:5;width:100%;flex-direction:column}
+ nav.open{display:flex}
+ .nav{text-align:left;border-bottom:0;border-left:3px solid transparent}
+ .nav[aria-current="page"]{border-left-color:var(--pink)}
+ .logo{font-size:.9rem;margin:0;padding:0}
+}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+.narrow{max-width:760px;margin:0 auto}
+
+.hero{text-align:center;padding:32px 0 24px}
+.hero h1{font-size:clamp(2rem,7vw,3.4rem);text-shadow:0 0 24px rgba(255,79,163,.45)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat b{display:block;font-size:2.2rem;line-height:1.1}
+@media (max-width:560px){.stats{grid-template-columns:1fr}.hero .btn{width:100%}}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.modes .card{display:flex;flex-direction:column;gap:12px}.modes .btn{margin-top:auto}
+@media (max-width:640px){.modes{grid-template-columns:1fr}}
+
+.stage{border-radius:20px;border:2px solid var(--violet);box-shadow:0 0 22px rgba(167,139,250,.3);background:repeating-linear-gradient(90deg,#17142B 0 14px,#1d1936 14px 28px);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;margin-bottom:12px}
+.stage.video{aspect-ratio:16/9;border-color:var(--cyan)}
+.eq{display:flex;gap:5px;height:34px;align-items:flex-end}.eq i{width:7px;border-radius:3px;background:var(--cyan)}
+.progress{height:8px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin:4px 0 14px}.progress i{display:block;height:100%;background:var(--cyan)}
+
+.suggest{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.suggest li{padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.suggest li[aria-selected="true"],.suggest li:hover{background:var(--bg);box-shadow:inset 3px 0 0 var(--cyan)}
+.suggest .none{cursor:default;color:var(--muted)}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ans{min-height:56px;font-size:1.05rem}
+.ans.tried,.ans.tried:disabled{border-style:dashed;color:var(--error);border-color:var(--error);opacity:.85}
+.rating{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rating .btn{flex-direction:column;gap:0;min-height:66px}
+.rating small{font-weight:400;color:var(--muted);font-size:.8rem}
+@media (max-width:560px){.rating{grid-template-columns:1fr 1fr}.answers{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dt{color:var(--muted)}dd{margin:0;font-weight:600}
+
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border:1px solid rgba(167,139,250,.25);border-radius:14px;margin-bottom:8px}
+.item .main{flex:1 1 220px;min-width:0}
+.linklike{background:transparent;border:0;padding:0;text-align:left;cursor:pointer;width:100%;min-height:44px}
+.acc{width:100%;justify-content:space-between;text-align:left}
+.score{font-size:clamp(3.4rem,16vw,5.5rem);font-weight:900;line-height:1;color:var(--cyan);text-shadow:0 0 24px rgba(61,225,245,.4)}
+
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--violet);border-radius:20px;width:min(420px,calc(100vw - 24px));padding:20px;box-shadow:0 0 30px rgba(167,139,250,.4)}
+dialog::backdrop{background:rgba(5,4,12,.78)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--surface2);border:2px solid var(--success);border-radius:14px;padding:10px 18px;max-width:calc(100vw - 24px)}
+#toast:empty{display:none}
+</style>
+</head>
+<body>
+<div id="mock">
+ <div class="row">
+  <strong>МАКЕТ — не финальный дизайн. Вариант A «Сцена»</strong>
+  <label>Экран <select id="mScreen"></select></label>
+  <label>Состояние <select id="mState"></select></label>
+  <label><input type="checkbox" id="mAuth"> вошёл в аккаунт</label>
+  <label><input type="checkbox" id="mAdmin"> админ</label>
+  <a href="variant-b.html">открыть вариант B</a>
+ </div>
+ <div id="mNote" class="muted"></div>
+ <details><summary>Как пробовать</summary>
+  Правильный ответ первой песни: <b>Starfall Academy → Season 2 · OP 2</b>. Поиск: введите «star», «harbor» (много сезонов и песен), «clock» (у аниме одна песня), «orbit» (песен нет), «zzz» (не найдено). Стрелки и Enter работают в списке подсказок. Видео и звук не проигрываются. Названия вымышленные.
+ </details>
+ <details><summary>Контраст (считается прямо в этом файле по формуле WCAG)</summary><div id="mContrast"></div></details>
+ <details><summary>Новые русские тексты (в приложении их сейчас нет)</summary><div id="mNew"></div></details>
+</div>
+<header id="head"></header>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- texts: [en, ru, existingRu(1)] ---------- */
+const D={
+home:['Home','Главная',1],quiz:['Quiz','Квиз'],anime:['Anime','Аниме',1],artists:['Artists','Исполнители',1],songs:['Songs','Песни',1],progress:['Progress','Прогресс'],menu:['Menu','Меню'],mainNav:['Main navigation','Главное меню'],
+signIn:['Sign in','Войти',1],signOut:['Sign out','Выйти'],register:['Create account','Регистрация',1],
+tagline:['Train your knowledge of anime openings and endings','Тренируй знание аниме-опенингов и эндингов',1],startQuiz:['Start quiz','Пройти квиз',1],animeCatalog:['Anime catalog','Каталог аниме',1],yourProgress:['Your progress','Твой прогресс'],openProgress:['See all progress','Весь прогресс'],
+inLearning:['In learning','В изучении'],inLearningH:['Songs you have rated at least once','Песни, которые ты оценил хотя бы раз'],due:['Ready to review','Пора повторить'],dueH:['Learn mode shows these first. Counted among “In learning”','Учебный режим покажет их первыми. Входят в «В изучении»'],fresh:['New','Новые'],freshH:['Catalog songs you have not rated yet','Песни каталога, которые ты ещё не оценивал'],
+authNeeded:['Sign in required','Требуется авторизация',1],authText:['Please sign in to use the quizzes','Чтобы получить доступ к квизам, пожалуйста, войдите в свой аккаунт',1],authInfo:['After signing in you get Learn mode and Test mode','После входа вам станут доступны учебный режим и режим теста',1],
+chooseMode:['Choose a mode','Выбор режима',1],chooseModeH:['Practise at your own pace or check what you know','Тренируйся без спешки или проверь свои знания'],learn:['Learn mode','Учебный режим',1],learnH:['One song at a time. You rate how well you knew it, and weak songs come back sooner','По одной песне. Ты оцениваешь, насколько знал её, и слабые песни возвращаются раньше'],test:['Test mode','Режим теста',1],testH:['A set of songs with your filters, a score at the end. The result is not saved','Набор песен по твоим фильтрам и счёт в конце. Результат не сохраняется'],
+isNew:['New song','Новый',1],review:['Reviews so far','Повтор',1],listenLearn:['Listen to short clips and guess the anime','Слушай сниппеты, чтобы угадать аниме',1],listenTest:['Listen to the clip and guess the anime','Слушай сниппет и угадывай аниме',1],videoShown:['Video with player controls appears here','Здесь появляется видео с кнопками плеера'],
+fromStart:['From the start','С начала',1],fromChorus:['From the chorus','С припева',1],random:['Random spot','Рандом',1],listen:['Listen','Слушать',1],clipLen:['Clip length','Длительность проигрыша',1],clipLenH:['How many seconds play after you press a button, e.g. 5 s','Сколько секунд звучит после нажатия кнопки, например 5 с'],sec:['s','с',1],
+answer:['Your answer','Твой ответ'],animeSearch:['Anime','Аниме',1],typeName:['Start typing a title…','Начни вводить название...',1],stepH:['Find the anime, then tap the song slot. One tap sends the answer','Найди аниме и нажми нужную кнопку. Одно нажатие отправляет ответ'],nothing:['Nothing found','Ничего не найдено',1],searching:['Searching…','Поиск...',1],typeToSearch:['Type a title to search','Введите название для поиска',1],changeAnime:['Change anime','Другое аниме'],
+filterType:['Show','Показать'],all:['All','Все'],typesH:['OP = opening, ED = ending, OST = other soundtrack. “OP 3” is the third opening of that season','OP — опенинг, ED — эндинг, OST — другая музыка из аниме. «OP 3» — третий опенинг этого сезона'],noSongsAnime:['This anime has no songs in the catalog yet. Pick another one','У этого аниме пока нет песен в каталоге. Выбери другое'],noOfType:['No songs of this type here','Здесь нет песен такого типа'],slotsLoading:['Loading seasons and songs…','Загружаем сезоны и песни...'],slotsError:['Could not load seasons and songs','Не удалось загрузить сезоны и песни'],retry:['Try again','Повторить'],
+wrongTry:['Not this one. Try another button or show the answer','Не угадал. Попробуй другую кнопку или открой ответ'],notThis:['not this one','не то'],showAnswer:['Show answer','Показать ответ'],right:['Correct!','Верно!',1],wrong:['Wrong','Неверно',1],rightAnswer:['Right answer','Правильный ответ',1],yourWas:['You picked','Ты выбрал'],
+songInfo:['About the song','Информация о треке',1],title:['Title','Название',1],artist:['Artist','Исполнитель',1],season:['Season','Сезон',1],slot:['Number','Номер'],howWell:['How well did you know it?','Как хорошо ты это знал?',1],tapSaves:['One tap saves your rating and opens the next song','Одно нажатие сохраняет оценку и открывает следующую песню'],
+forgot:['Forgot','Забыл',1],hard:['Hard','Сложно',1],medium:['Medium','Средне',1],easy:['Easy','Легко',1],r0:['back very soon','вернётся очень скоро'],r1:['back soon','вернётся скоро'],r2:['back later','вернётся позже'],r3:['back much later','вернётся нескоро'],saved:['Rating saved','Оценка сохранена'],saving:['Saving your rating…','Отправляем оценку и загружаем следующий трек...',1],saveError:['Your rating was not saved. Check the connection and tap it again','Оценка не сохранилась. Проверь соединение и нажми её ещё раз'],
+noSongsDb:['There are no songs in the catalog yet','В каталоге пока нет песен'],songError:['Could not load a song','Не удалось загрузить песню'],videoError:['The video for this song does not play','Видео этой песни не воспроизводится'],skip:['Show answer and continue','Показать ответ и идти дальше'],
+testSettings:['Test settings','Настройки теста',1],count:['Number of songs','Количество песен',1],startFrom:['Start playback from','Начинать воспроизведение с',1],begin:['Start','С начала',1],chorus:['Chorus','С припева',1],clip:['Clip length','Длительность сниппета',1],difficulty:['Difficulty','Сложность',1],pickOne:['Pick at least one level','Выбери хотя бы один уровень'],d1:['Very easy','Очень легко',1],d2:['Easy','Легко',1],d3:['Medium','Средне',1],d4:['Hard','Сложно',1],d5:['Very hard','Очень сложно',1],
+songType:['Song type','Тип трека',1],noneAll:['Nothing selected means all types','Если ничего не выбрано, будут все типы'],op:['Opening','Опенинг'],ed:['Ending','Эндинг',1],ost:['OST','Ост',1],tags:['Genres / tags','Жанры / Теги',1],tagsH:['Nothing selected means any genre','Если ничего не выбрано, жанр любой'],noTags:['No tags available','Нет доступных тегов',1],startTest:['Start test','Начать тест',1],loading:['Loading…','Загрузка...',1],noMatch:['No songs match these settings. Add a difficulty level or remove a tag','Под эти настройки нет песен. Добавь уровень сложности или убери тег'],startError:['Could not start the test','Ошибка запуска теста',1],
+question:['Question','Вопрос',1],of:['of','из',1],nextQ:['Next question','Следующий вопрос',1],toResults:['See results','К результатам'],
+results:['Test results','Результаты теста',1],correctOf:['correct','верно',1],legend:['Legend','Легенда',1],expert:['Expert','Знаток',1],listener:['Listener','Слушатель',1],rookie:['Rookie','Новичок',1],toMenu:['Back to menu','В меню',1],again:['Play again','Пройти снова',1],breakdown:['Song by song','Разбор треков',1],noResult:['No results yet. Take a test first','Результатов пока нет. Сначала пройди тест'],
+progressSub:['What you are learning and what to repeat','Что ты учишь и что пора повторить'],yourSongs:['Songs in learning','Песни в изучении'],fAll:['All','Все'],fDue:['Ready to review','Пора повторить'],fWait:['Waiting','Ждут своей очереди'],waiting:['Waiting','Ждёт очереди'],waitH:['“Waiting” songs come back after you have played some other songs','«Ждёт очереди» — песня вернётся после того, как ты пройдёшь несколько других'],timesRated:['Times rated','Оценок'],startLearn:['Start learning','Начать учить'],reviewNow:['Review now','Повторить сейчас'],noProgress:['You have not rated any songs yet. Your list appears after the first rating in Learn mode','Ты ещё не оценивал песни. Список появится после первой оценки в учебном режиме'],progressError:['Could not load your progress','Не удалось загрузить прогресс'],noneInFilter:['No songs in this group right now','В этой группе сейчас пусто'],
+searchTitle:['Search by title…','Поиск по названию...',1],noAnime:['No anime found','Аниме не найдены',1],animeNotFound:['Anime not found','Аниме не найдено',1],listError:['Could not load the list','Не удалось загрузить список'],seasons:['Seasons','Сезоны',1],noSeasons:['No seasons yet','Сезонов пока нет'],noSongs:['No songs yet','Песен пока нет',1],songsWord:['Songs','Песни',1],watch:['Open on YouTube','Открыть на YouTube'],back:['Back to anime list','К списку аниме'],page:['Page','Страница'],prev:['Previous','Назад'],next:['Next','Вперёд'],franchise:['Franchise','Франшиза'],
+addAnime:['Add anime','Добавить аниме',1],addTag:['Add tag','Добавить тег',1],addSeason:['Add season','Добавить сезон',1],addSong:['Add song','Добавить песню',1],addArtist:['Add artist','Добавить артиста',1],edit:['Edit','Редактировать',1],del:['Delete','Удалить',1],editTags:['Edit tags','Ред. теги',1],delAnimeQ:['Delete this anime?','Удалить аниме?',1],noUndo:['This cannot be undone','Это действие нельзя отменить',1],cancel:['Cancel','Отмена',1],adminForm:['The admin form stays as it is today','Админская форма остаётся такой же, как сейчас'],searchSong:['Search by title…','Поиск по названию...',1],searchArtist:['Search artists…','Поиск артиста...',1],
+email:['Email','Email',1],password:['Password','Пароль',1],username:['Account name','Имя Аккаунта',1],signInT:['Sign in','Вход',1],sending:['Sending…','Отправка...',1],doRegister:['Create account','Зарегистрироваться',1],badEmail:['Enter a valid email','Введите корректный email',1],min6:['At least 6 characters','Минимум 6 символов',1],badLogin:['Wrong email or password','Неверный email или пароль'],signedIn:['You are signed in','Вы вошли в аккаунт'],authFail:['Could not sign in. Try again later','Не удалось войти. Попробуйте позже']
+};
+let lang='en';
+try{lang=localStorage.getItem('mock-lang')||((navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en')}catch(e){}
+const t=k=>D[k][lang==='ru'?1:0];
+const L=o=>o[lang==='ru'?1:0];
+
+/* ---------- fictional catalog ---------- */
+const WORDS=['Comet Line','Afterglow Signal','Paper Lanterns','Zero Tide','Skyward Letter','Violet Hour','Last Tram Home','Glass Rain','Signal Fire','Orbit Waltz','Salt and Neon','Little Meridian'];
+const ART=['Aurora Lane','KIRA/9','Midnight Tram','Hoshi Parade','The Paper Owls'];
+let wi=0;
+function season(en,ru,kind,op,ed,ost){const s={name:[en,ru],kind,songs:[]};[['OP',op],['ED',ed],['OST',ost]].forEach(([ty,c])=>{for(let n=1;n<=c;n++){s.songs.push({type:ty,n,title:WORDS[wi%WORDS.length]+(wi>=WORDS.length?' '+(Math.floor(wi/WORDS.length)+1):''),artist:ART[wi%ART.length],diff:1+wi%5});wi++}});return s}
+const A=[
+{id:'starfall',t:'Starfall Academy',alt:'Hoshifuri Gakuen',tags:['Fantasy','School'],fr:'Starfall',s:[season('Season 1','Сезон 1','TV',2,2,0),season('Season 2','Сезон 2','TV',2,2,1)]},
+{id:'harbor',t:'Endless Harbor Chronicle',alt:'Hatenaki Minato no Kiroku',tags:['Adventure','Drama'],fr:'Harbor',s:[season('Season 1','Сезон 1','TV',4,4,2),season('Season 2','Сезон 2','TV',3,3,0),season('Season 3','Сезон 3','TV',2,3,0),season('Season 4','Сезон 4','TV',3,2,1),season('Season 5','Сезон 5','TV',2,2,0),season('Movie: The Lighthouse Beyond the Western Sea','Фильм: Маяк за Западным морем','Movie',1,1,3),season('OVA','OVA','OVA',0,2,0)]},
+{id:'ronin',t:'Neon Ronin',alt:'Neon no Ronin',tags:['Action','Sci-Fi'],fr:null,s:[season('Season 1','Сезон 1','TV',1,1,1)]},
+{id:'clock',t:'Clockwork Familiar',alt:'Zenmai Tsukaima',tags:['Comedy'],fr:null,s:[season('Special','Спешл','Special',1,0,0)]},
+{id:'orbit',t:'Quiet Orbit',alt:'Shizuka na Kidou',tags:['Slice of Life'],fr:null,s:[]},
+{id:'courier',t:'The Courier Who Delivered Letters to the Other Side of the Paper Moon',alt:'Kamitsuki no Haitatsunin',tags:['Fantasy','Drama','Mystery'],fr:null,s:[season('Season 1','Сезон 1','TV',1,2,0)]}
+];
+const byId=id=>A.find(a=>a.id===id);
+const Q=[{a:'starfall',s:1,type:'OP',n:2},{a:'harbor',s:2,type:'ED',n:1},{a:'ronin',s:0,type:'OP',n:1}];
+const songOf=q=>byId(q.a).s[q.s].songs.find(x=>x.type===q.type&&x.n===q.n);
+const slotName=(a,s,type,n)=>L(byId(a).s[s].name)+' · '+type+' '+n;
+
+/* ---------- state ---------- */
+const S={screen:'home',state:'normal',auth:false,admin:false,navOpen:false,pick:null,query:'',hi:0,type:'All',tried:[],revealed:false,guessed:false,typeNote:false,songI:0,clip:5,
+set:{count:10,start:'begin',seg:5,diff:[1],types:['op'],tags:[]},qi:0,results:[],given:null,pf:'fAll',detail:'harbor',open:[0],aq:'',dlgMode:'login',after:null};
+const SCREENS=[['home','Главная'],['quiz','Выбор режима квиза'],['learn','Учебный режим'],['setup','Настройка теста'],['play','Прохождение теста'],['result','Результат теста'],['progress','Прогресс'],['catalog','Каталог аниме'],['detail','Страница аниме'],['songs','Песни'],['artists','Исполнители']];
+const STATES={
+ home:[['normal','обычное'],['loading','загрузка'],['empty','пусто (новый пользователь)'],['error','ошибка']],
+ quiz:[['normal','обычное (без входа — снимите галочку)']],
+ learn:[['normal','обычное'],['loading','загрузка песни'],['empty','пусто: нет песен'],['error','ошибка загрузки песни'],['slotsLoading','грузятся кнопки ответа'],['slotsError','ошибка кнопок ответа'],['saving','сохранение оценки'],['saveError','оценка не сохранилась'],['videoError','видео не играет']],
+ setup:[['normal','обычное'],['loading','запуск теста'],['empty','пусто: нет тегов'],['noMatch','нет песен под фильтры'],['error','ошибка запуска']],
+ play:[['normal','обычное'],['loading','загрузка'],['slotsLoading','грузятся кнопки ответа'],['slotsError','ошибка кнопок ответа'],['videoError','видео не играет']],
+ result:[['normal','обычное (успех)'],['loading','перезапуск'],['empty','пусто: теста не было'],['error','ошибка перезапуска']],
+ progress:[['normal','обычное'],['loading','загрузка'],['empty','пусто'],['error','ошибка']],
+ catalog:[['normal','обычное'],['loading','загрузка'],['empty','пусто'],['error','ошибка']],
+ detail:[['normal','обычное'],['loading','загрузка'],['empty','нет сезонов'],['error','не найдено']],
+ songs:[['normal','обычное']],artists:[['normal','обычное']]
+};
+const NOTES={learn:'A: оценка сохраняется одним нажатием и сразу открывается следующая песня.',play:'Один ответ на вопрос, как сейчас.',catalog:'Обложек нет: список строками.',songs:'Эскиз: тот же шаблон списка, что и «Аниме».',artists:'Эскиз: тот же шаблон списка, что и «Аниме».'};
+
+/* ---------- helpers ---------- */
+const btn=(act,label,cls='',v='',extra='')=>`<button type="button" class="btn ${cls}" data-act="${act}" data-v="${v}" ${extra}>${label}</button>`;
+const chip=(act,label,v,on)=>`<button type="button" class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+const alertBox=(cls,msg,action='')=>`<div class="alert ${cls}" role="${cls==='bad'?'alert':'status'}"><div class="txt">${cls==='bad'?'<b class="bad">✕ </b>':cls==='ok'?'<b class="ok">✓ </b>':cls==='warn'?'<b class="warn">! </b>':'<b class="cyan">i </b>'}${msg}</div>${action?'<div class="row" style="margin-top:10px">'+action+'</div>':''}</div>`;
+const skel=n=>`<div aria-busy="true"><span class="sr">${t('loading')}</span>${'<div class="sk"></div>'.repeat(n)}</div>`;
+const retry=()=>btn('state',t('retry'),'sm','normal');
+function toast(m){const e=document.getElementById('toast');e.textContent='✓ '+m;clearTimeout(toast.h);toast.h=setTimeout(()=>e.textContent='',2600)}
+
+function statsHtml(zero){const v=zero?[0,0,263]:[48,7,215];return `<div class="stats">
+<div class="stat"><b class="cyan">${v[0]}</b><strong>${t('inLearning')}</strong><p class="hint">${t('inLearningH')}</p></div>
+<div class="stat" style="border-color:var(--pink)"><b style="color:var(--pink)">${v[1]}</b><strong>${t('due')}</strong><p class="hint">${t('dueH')}</p></div>
+<div class="stat"><b style="color:var(--violet)">${v[2]}</b><strong>${t('fresh')}</strong><p class="hint">${t('freshH')}</p></div></div>`}
+
+/* ---------- screens ---------- */
+const V={};
+V.home=()=>{let p='';if(S.auth){p=`<section aria-labelledby="yp"><div class="row between"><h2 id="yp">${t('yourProgress')}</h2>${btn('go',t('openProgress')+' →','ghost sm','progress')}</div>${S.state==='loading'?skel(2):S.state==='error'?alertBox('bad',t('progressError'),retry()):statsHtml(S.state==='empty')}</section>`}
+return `<div class="hero"><h1 tabindex="-1">Anime Quiz Trainer</h1><p class="muted" style="font-size:1.2rem">${t('tagline')}</p><div class="row" style="justify-content:center;margin-top:20px">${btn('go','▶ '+t('startQuiz'),'primary','quiz')}${btn('go',t('animeCatalog'),'','catalog')}</div></div>${p}`};
+
+function gate(){return `<div class="narrow center"><div class="card"><h1 tabindex="-1">${t('authNeeded')}</h1><p class="muted">${t('authText')}</p>${alertBox('cyan',t('authInfo'))}<div class="row">${btn('login',t('signIn'),'primary')}${btn('regopen',t('register'))}</div></div></div>`}
+
+V.quiz=()=>`<div class="center"><h1 tabindex="-1">${t('chooseMode')}</h1><p class="muted">${t('chooseModeH')}</p></div><div class="modes">
+<section class="card"><h2>${t('learn')}</h2><p class="muted">${t('learnH')}</p><p><span class="badge" style="color:var(--pink)">${t('due')}: 7</span></p>${btn('startlearn',t('learn')+' →','primary')}</section>
+<section class="card"><h2>${t('test')}</h2><p class="muted">${t('testH')}</p>${btn('go',t('test')+' →','','setup')}</section></div>`;
+
+function stage(mode){
+ if(S.state==='videoError')return alertBox('bad',t('videoError'),btn('reveal',t('skip'),'sm'));
+ if(S.revealed||S.given)return `<div class="stage video"><b>▶ ${songOf(cur()).title}</b><span class="muted">${t('videoShown')}</span></div>`;
+ const heights=[12,24,34,18,28,14,31,22,10];
+ return `<div class="stage"><div class="eq" aria-hidden="true">${heights.map(h=>`<i style="height:${h}px"></i>`).join('')}</div><div>${t(mode==='learn'?'listenLearn':'listenTest')}</div>
+ <div class="row" style="justify-content:center">${mode==='learn'?btn('play','▶ '+t('fromStart'),'primary sm')+btn('play',t('fromChorus'),'sm')+btn('play',t('random'),'sm'):btn('play','▶ '+t('listen'),'primary')}</div></div>`}
+const cur=()=>S.screen==='play'?Q[S.qi]:Q[S.songI%Q.length];
+
+function answerPanel(){
+ const a=S.pick&&byId(S.pick);
+ let h=`<section class="card" aria-labelledby="ansT"><h2 id="ansT">${t('answer')}</h2>`;
+ if(!a){h+=`<label class="lbl" for="q">${t('animeSearch')}</label><input id="q" class="field" autocomplete="off" role="combobox" aria-expanded="${!!S.query}" aria-controls="sug" aria-describedby="qh" placeholder="${t('typeName')}" value="${S.query.replace(/"/g,'&quot;')}"><p class="hint" id="qh">${t('stepH')}</p><div id="sugbox">${sugHtml()}</div>`}
+ else{
+  h+=`<div class="row between" style="margin-bottom:12px"><div class="grow"><b style="font-size:1.2rem">${a.t}</b><div class="muted">${a.alt}</div></div>${btn('unpick',t('changeAnime'),'sm')}</div>`;
+  if(S.state==='slotsLoading')h+=`<p class="muted">${t('slotsLoading')}</p>`+skel(2);
+  else if(S.state==='slotsError')h+=alertBox('bad',t('slotsError'),retry());
+  else if(!a.s.length)h+=alertBox('cyan',t('noSongsAnime'),btn('unpick',t('changeAnime'),'sm'));
+  else{
+   const types=['All','OP','ED','OST'].filter(x=>x==='All'||a.s.some(s=>s.songs.some(g=>g.type===x)));
+   if(types.length>2)h+=`<div class="row" role="group" aria-label="${t('filterType')}">${types.map(x=>chip('type',x==='All'?t('all'):x,x,S.type===x)).join('')}</div>`;
+   h+=`<p class="hint">${t('typesH')}</p>`;
+   if(S.tried.length&&S.screen==='learn')h+=alertBox('bad',t('wrongTry'));
+   a.s.forEach((s,i)=>{const list=s.songs.filter(g=>S.type==='All'||g.type===S.type);if(!list.length)return;
+    h+=`<h3>${L(s.name)}</h3><div class="answers">`+list.map(g=>{const k=a.id+'|'+i+'|'+g.type+'|'+g.n;const tr=S.tried.includes(k);return btn('answer',(tr?'✕ ':'')+L(s.name).split(':')[0]+' · '+g.type+' '+g.n+(tr?'<span class="sr">, '+t('notThis')+'</span>':''),'ans'+(tr?' tried':''),k,tr?'disabled':'')}).join('')+'</div>'});
+  }
+ }
+ return h+'</section>'}
+function matches(){const q=S.query.trim().toLowerCase();return q?A.filter(a=>(a.t+' '+a.alt).toLowerCase().includes(q)).slice(0,6):[]}
+function sugHtml(){if(!S.query.trim())return `<p class="hint">${t('typeToSearch')}</p>`;const m=matches();return `<ul class="suggest" id="sug" role="listbox" aria-label="${t('animeSearch')}">${m.length?m.map((a,i)=>`<li role="option" aria-selected="${i===S.hi}" data-act="pick" data-v="${a.id}"><b>${a.t}</b> <span class="muted">${a.alt}</span></li>`).join(''):`<li class="none" role="option" aria-disabled="true">${t('nothing')}</li>`}</ul>`}
+
+function infoCard(){const q=cur(),a=byId(q.a),g=songOf(q);return `<dl><dt>${t('title')}</dt><dd>${g.title}</dd><dt>${t('artist')}</dt><dd>${g.artist}</dd><dt>${t('animeSearch')}</dt><dd>${a.t}</dd><dt>${t('season')}</dt><dd>${L(a.s[q.s].name)}</dd><dt>${t('slot')}</dt><dd>${q.type} ${q.n}</dd></dl>`}
+const typeNote=()=>S.typeNote?alertBox('warn','<i>Пометка макета: засчитано по нынешнему правилу (аниме + сезон + номер), хотя тип OP/ED/OST другой. Это открытый вопрос №1 в спеке.</i>'):'';
+
+V.learn=()=>{
+ let h=`<div class="narrow"><div class="row between"><h1 tabindex="-1">${t('learn')}</h1><span class="badge cyan">${S.songI%2?t('review')+': 3':t('isNew')}</span></div>`;
+ if(S.state==='loading')return h+skel(4)+'</div>';
+ if(S.state==='empty')return h+alertBox('cyan',t('noSongsDb'),btn('go',t('animeCatalog'),'sm','catalog'))+'</div>';
+ if(S.state==='error')return h+alertBox('bad',t('songError'),retry())+'</div>';
+ const shown=S.revealed||S.state==='saving'||S.state==='saveError';
+ const saveRev=S.revealed;S.revealed=shown;h+=stage('learn');S.revealed=saveRev;
+ if(!shown){
+  h+=`<div class="row" style="margin-bottom:12px"><label for="clip" style="font-weight:700">${t('clipLen')}</label><input id="clip" class="grow" type="range" min="1" max="15" value="${S.clip}" aria-describedby="clipH" style="min-height:44px"><output id="clipOut">${S.clip} ${t('sec')}</output></div><p class="hint" id="clipH" style="margin:-10px 0 14px">${t('clipLenH')}</p>`;
+  h+=answerPanel()+`<div class="center">${btn('reveal',t('showAnswer'),'ghost')}</div>`;
+ }else{
+  if(S.guessed)h+=alertBox('ok',`<b>${t('right')}</b>`)+typeNote();
+  h+=`<section class="card"><h2>${t('howWell')}</h2><p class="hint" style="margin-bottom:10px">${t('tapSaves')}</p>`;
+  if(S.state==='saveError')h+=alertBox('bad',t('saveError'));
+  if(S.state==='saving')h+=`<p role="status">${t('saving')}</p>`;
+  h+=`<div class="rating">${['forgot','hard','medium','easy'].map((k,i)=>btn('rate',`${t(k)}<small>${t('r'+i)}</small>`,'',k,S.state==='saving'?'disabled':'')).join('')}</div></section><section class="card"><h2>${t('songInfo')}</h2>${infoCard()}</section>`;
+ }
+ return h+'</div>'};
+
+V.setup=()=>{const s=S.set;const types=[['op','op'],['ed','ed'],['ost','ost']];
+ let h=`<div class="narrow"><h1 tabindex="-1">${t('testSettings')}</h1>`;
+ if(S.state==='error')h+=alertBox('bad',t('startError'),retry());
+ if(S.state==='noMatch')h+=alertBox('warn',t('noMatch'));
+ h+=`<div class="card">
+ <label class="lbl" for="cnt">${t('count')}: <output id="cntOut">${s.count}</output></label><input id="cnt" type="range" min="5" max="30" step="5" value="${s.count}" style="width:100%;min-height:44px">
+ <label class="lbl" for="seg">${t('clip')}: <output id="segOut">${s.seg} ${t('sec')}</output></label><input id="seg" type="range" min="1" max="15" value="${s.seg}" style="width:100%;min-height:44px" aria-describedby="segH"><p class="hint" id="segH">${t('clipLenH')}</p>
+ <h3>${t('startFrom')}</h3><div class="row" role="group" aria-label="${t('startFrom')}">${['begin','chorus','random'].map(k=>chip('start',t(k),k,s.start===k)).join('')}</div>
+ <h3>${t('difficulty')}</h3><div class="row" role="group" aria-label="${t('difficulty')}">${[1,2,3,4,5].map(i=>chip('diff',t('d'+i),i,s.diff.includes(i))).join('')}</div>${s.diff.length?'':`<p class="hint warn">! ${t('pickOne')}</p>`}
+ <h3>${t('songType')}</h3><div class="row" role="group" aria-label="${t('songType')}">${types.map(([k])=>chip('stype',t(k),k,s.types.includes(k))).join('')}</div><p class="hint">${t('noneAll')}</p>
+ <h3>${t('tags')}</h3>${S.state==='empty'?`<p class="muted">${t('noTags')}</p>`:`<div class="row" role="group" aria-label="${t('tags')}">${['Action','Adventure','Comedy','Drama','Fantasy','Mystery','School','Sci-Fi','Slice of Life'].map(x=>chip('tag',x,x,s.tags.includes(x))).join('')}</div><p class="hint">${t('tagsH')}</p>`}
+ </div><div class="center">${btn('starttest',S.state==='loading'?t('loading'):'▶ '+t('startTest'),'primary','',(!s.diff.length||S.state==='loading')?'disabled':'')}</div></div>`;return h};
+
+V.play=()=>{let h=`<div class="narrow"><h1 tabindex="-1">${t('question')} ${S.qi+1} ${t('of')} ${Q.length}</h1><div class="progress" role="progressbar" aria-label="${t('test')}" aria-valuemin="0" aria-valuemax="${Q.length}" aria-valuenow="${S.qi+(S.given?1:0)}"><i style="width:${(S.qi+(S.given?1:0))/Q.length*100}%"></i></div>`;
+ if(S.state==='loading')return h+skel(4)+'</div>';
+ h+=stage('play');
+ if(!S.given)h+=answerPanel();
+ else{const q=cur();h+=alertBox(S.given.ok?'ok':'bad',`<b>${S.given.ok?t('right'):t('wrong')}</b><br>${t('yourWas')}: ${S.given.label}${S.given.ok?'':'<br>'+t('rightAnswer')+': <b>'+byId(q.a).t+' — '+slotName(q.a,q.s,q.type,q.n)+'</b>'}`)+typeNote()+`<section class="card">${infoCard()}</section><div class="center">${btn('nextq',(S.qi<Q.length-1?t('nextQ'):t('toResults'))+' →','primary','','id="nextBtn"')}</div>`}
+ return h+'</div>'};
+
+V.result=()=>{let h='<div class="narrow">';
+ if(S.state==='empty')return h+`<h1 tabindex="-1">${t('results')}</h1>`+alertBox('cyan',t('noResult'),btn('go',t('testSettings'),'primary sm','setup'))+'</div>';
+ const res=S.results.length?S.results:[{ok:true,label:null},{ok:false,label:'Endless Harbor Chronicle — '+slotName('harbor',1,'ED',1)},{ok:true,label:null}];
+ const score=res.filter(r=>r.ok).length,pct=Math.round(score/res.length*100),grade=pct>=90?'legend':pct>=70?'expert':pct>=50?'listener':'rookie';
+ h+=`<div class="card center"><h1 tabindex="-1">${t('results')}</h1><div class="score">${pct}%</div><p>${score} ${t('of')} ${res.length} ${t('correctOf')}</p><p><span class="badge cyan">${t(grade)}</span></p>`;
+ if(S.state==='error')h+=alertBox('bad',t('startError'),retry());
+ h+=`<div class="row">${btn('go','↻ '+t('again'),'primary','play',S.state==='loading'?'disabled':'')}${btn('go',t('toMenu'),'','setup')}</div>${S.state==='loading'?`<p role="status">${t('loading')}</p>`:''}</div><h2>${t('breakdown')}</h2><ul class="list">`;
+ res.forEach((r,i)=>{const q=Q[i],g=songOf(q);h+=`<li class="item"><span class="badge ${r.ok?'ok':'bad'}">${r.ok?'✓ '+t('right'):'✕ '+t('wrong')}</span><div class="main"><b>${byId(q.a).t} — ${slotName(q.a,q.s,q.type,q.n)}</b><div class="muted">${g.title} · ${g.artist}</div>${!r.ok&&r.label?`<div class="muted">${t('yourWas')}: ${r.label}</div>`:''}</div></li>`});
+ return h+'</ul></div>'};
+
+const PROG=[['starfall',1,'OP',2,2,true],['harbor',0,'ED',3,1,true],['ronin',0,'OP',1,6,false],['harbor',5,'OST',2,1,false],['courier',0,'ED',1,3,true],['starfall',0,'ED',1,4,false]];
+V.progress=()=>{if(!S.auth)return gate();let h=`<h1 tabindex="-1">${t('progress')}</h1><p class="muted">${t('progressSub')}</p>`;
+ if(S.state==='loading')return h+skel(5);
+ if(S.state==='error')return h+alertBox('bad',t('progressError'),retry());
+ if(S.state==='empty')return h+statsHtml(true)+alertBox('cyan',t('noProgress'),btn('startlearn',t('startLearn'),'primary sm'));
+ h+=statsHtml(false)+`<div class="center" style="margin-bottom:20px">${btn('startlearn','▶ '+t('reviewNow'),'primary')}</div><h2>${t('yourSongs')}</h2><div class="row" role="group" aria-label="${t('filterType')}">${['fAll','fDue','fWait'].map(k=>chip('pf',t(k),k,S.pf===k)).join('')}</div><p class="hint" style="margin-bottom:10px">${t('waitH')}</p><ul class="list">`;
+ const rows=PROG.filter(r=>S.pf==='fAll'||(S.pf==='fDue')===r[5]);
+ h+=rows.map(([a,s,ty,n,c,d])=>{const g=songOf({a,s,type:ty,n});return `<li class="item"><div class="main"><b>${g.title}</b><div class="muted">${byId(a).t} — ${slotName(a,s,ty,n)} · ${g.artist}</div></div><span class="muted">${t('timesRated')}: ${c}</span><span class="badge ${d?'':'muted'}" ${d?'style="color:var(--pink)"':''}>${d?'● '+t('due'):'○ '+t('waiting')}</span></li>`}).join('')||`<li class="item">${t('noneInFilter')}</li>`;
+ return h+'</ul>'};
+
+const adminBar=(...ks)=>S.admin?`<div class="row" style="margin-bottom:12px">${ks.map(k=>btn('admin','+ '+t(k),'sm')).join('')}</div>`:'';
+/* anime list: delete only (as today); other lists: edit + delete */
+const adminItem=(kind)=>S.admin?`<div class="row">${kind!=='anime'?btn('admin','✎ '+t('edit'),'sm'):''}${btn(kind==='anime'?'delanime':'admin','✕ '+t('del'),'sm danger')}</div>`:'';
+function animeRows(){const q=S.aq.trim().toLowerCase();const m=A.filter(a=>!q||(a.t+' '+a.alt).toLowerCase().includes(q));if(!m.length)return alertBox('cyan',t('noAnime'));return '<ul class="list">'+m.map(a=>`<li class="item"><div class="main"><button type="button" class="linklike" data-act="open" data-v="${a.id}"><b style="font-size:1.1rem">${a.t} →</b><br><span class="muted">${a.alt}</span></button></div><div class="row">${a.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div>${adminItem('anime')}</li>`).join('')+`</ul><nav class="row" aria-label="${t('page')}" style="display:flex;flex-direction:row;justify-content:center;order:0">${btn('noop','← '+t('prev'),'sm','','disabled')}<span>${t('page')} 1 ${t('of')} 3</span>${btn('noop',t('next')+' →','sm')}</nav>`}
+V.catalog=()=>{let h=`<h1 tabindex="-1">${t('animeCatalog')}</h1>${adminBar('addAnime','addTag')}<label class="sr" for="aq">${t('searchTitle')}</label><input id="aq" class="field" style="margin-bottom:16px" placeholder="${t('searchTitle')}" value="${S.aq}">`;
+ if(S.state==='loading')return h+skel(6);if(S.state==='empty')return h+alertBox('cyan',t('noAnime'));if(S.state==='error')return h+alertBox('bad',t('listError'),retry());
+ return h+`<div id="rows">${animeRows()}</div>`};
+V.detail=()=>{const a=byId(S.detail);let h=btn('go','← '+t('back'),'ghost sm','catalog');
+ if(S.state==='loading')return h+skel(5);if(S.state==='error')return h+`<h1 tabindex="-1">${t('animeNotFound')}</h1>`;
+ h+=`<div class="row between" style="margin-top:14px"><div class="grow"><h1 tabindex="-1">${a.t}</h1><p class="muted">${a.alt}${a.fr?' · '+t('franchise')+': '+a.fr:''}</p></div>${S.admin?btn('admin','✎ '+t('edit'),'sm'):''}</div><div class="row" style="margin-bottom:20px">${a.tags.map(x=>`<span class="tag">${x}</span>`).join('')}${S.admin?btn('admin',t('editTags'),'sm'):''}</div><div class="row between"><h2>${t('seasons')}</h2>${S.admin?btn('admin','+ '+t('addSeason'),'sm'):''}</div>`;
+ if(S.state==='empty'||!a.s.length)return h+alertBox('cyan',t('noSeasons'));
+ a.s.forEach((s,i)=>{const o=S.open.includes(i);h+=`<section class="card" style="padding:10px">${btn('season',`<span>${L(s.name)} <span class="tag">${s.kind}</span></span><span aria-hidden="true">${o?'▲':'▼'}</span>`,'ghost acc',i,`aria-expanded="${o}"`)}`;
+  if(o){h+=(S.admin?`<div class="row" style="margin:8px 0">${btn('admin','+ '+t('addSong'),'sm')}${adminItem('x')}</div>`:'')+'<ul class="list" style="margin-top:8px">'+(s.songs.map(g=>`<li class="item"><span class="badge cyan">${g.type} ${g.n}</span><div class="main"><b>${g.title}</b><div class="muted">${g.artist} · ${t('difficulty')}: ${t('d'+g.diff)}</div></div>${btn('noop','▶ '+t('watch'),'sm')}${adminItem('x')}</li>`).join('')||`<li class="item">${t('noSongs')}</li>`)+'</ul>'}
+  h+='</section>'});return h};
+V.songs=()=>`<h1 tabindex="-1">${t('songs')}</h1>${adminBar('addSong')}<input class="field" style="margin-bottom:16px" aria-label="${t('searchSong')}" placeholder="${t('searchSong')}"><ul class="list">${[0,1,2,3].map(i=>{const g=A[0].s[1].songs[i];return `<li class="item"><span class="badge cyan">${g.type} ${g.n}</span><div class="main"><b>${g.title}</b><div class="muted">${g.artist} · ${A[0].t} — ${L(A[0].s[1].name)} · ${t('d'+g.diff)}</div></div>${btn('noop','▶ '+t('watch'),'sm')}${adminItem('x')}</li>`}).join('')}</ul>`;
+V.artists=()=>`<h1 tabindex="-1">${t('artists')}</h1>${adminBar('addArtist')}<input class="field" style="margin-bottom:16px" aria-label="${t('searchArtist')}" placeholder="${t('searchArtist')}"><ul class="list">${ART.map(n=>`<li class="item"><div class="main"><b>${n}</b></div>${adminItem('x')}</li>`).join('')}</ul>`;
+
+/* ---------- header, dialog ---------- */
+function header(){const items=[['home','home'],['quiz','quiz'],['progress','progress'],['catalog','anime'],['songs','songs'],['artists','artists']];
+ const group={learn:'quiz',setup:'quiz',play:'quiz',result:'quiz',detail:'catalog'}[S.screen]||S.screen;
+ document.getElementById('head').innerHTML=`<div class="bar"><button type="button" class="btn sm burger" data-act="burger" data-v="" aria-expanded="${S.navOpen}" aria-label="${t('menu')}">☰</button><button type="button" class="logo" data-act="go" data-v="home">AQ★TRAINER</button><nav class="${S.navOpen?'open':''}" aria-label="${t('mainNav')}">${items.map(([s,k])=>`<button type="button" class="nav" data-act="go" data-v="${s}" ${group===s?'aria-current="page"':''}>${t(k)}</button>`).join('')}</nav>
+ <div class="tools"><div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-act="lang" data-v="en" aria-pressed="${lang==='en'}">EN</button><button type="button" data-act="lang" data-v="ru" aria-pressed="${lang==='ru'}">RU</button></div>${S.auth?`<details class="user"><summary class="btn sm" aria-label="AikoListens"><span aria-hidden="true">☺</span><span class="uname">AikoListens</span> ▾</summary><div>${btn('logout',t('signOut'),'sm')}</div></details>`:btn('login',t('signIn'),'primary sm')}</div></div>`}
+const dlg=document.getElementById('dlg');
+function dialog(mode,st){S.dlgMode=mode;const reg=mode==='register';
+ if(mode==='delete'){dlg.innerHTML=`<h2 id="dlgTitle">${t('delAnimeQ')}</h2><p>${t('noUndo')}</p><div class="row">${btn('close',t('cancel'),'','','autofocus')}${btn('close',t('del'),'danger')}</div>`}
+ else{const f=(id,key,type,err)=>`<div style="margin-bottom:12px"><label class="lbl" for="${id}">${t(key)}</label><input class="field" id="${id}" type="${type}" autocomplete="off" ${err?`aria-invalid="true" aria-describedby="${id}e"`:''}>${err?`<p class="hint bad" id="${id}e">✕ ${t(err)}</p>`:''}</div>`;
+ dlg.innerHTML=`<form id="authForm" novalidate><h2 id="dlgTitle">${t(reg?'register':'signInT')}</h2>
+ <div class="row" style="margin-bottom:14px">${chip('dmode',t('signInT'),'login',!reg)}${chip('dmode',t('register'),'register',reg)}</div>
+ ${st==='fail'?alertBox('bad',t(reg?'authFail':'badLogin')):''}${reg?f('un','username','text'):''}${f('em','email','email',st==='invalid'?'badEmail':'')}${f('pw','password','password',st==='invalid'?'min6':'')}
+ <div class="row" style="justify-content:flex-end">${btn('close',t('cancel'),'ghost')}<button type="submit" class="btn primary" ${st==='sending'?'disabled':''}>${st==='sending'?t('sending'):t(reg?'doRegister':'signIn')}</button></div></form>
+ <details style="margin-top:12px"><summary class="muted">Состояния окна (только макет)</summary><div class="row">${btn('dstate','ошибки полей','sm','invalid')}${btn('dstate','неверный пароль','sm','fail')}${btn('dstate','отправка','sm','sending')}${btn('dstate','обычное','sm','')}</div></details>`}
+ if(!dlg.open)dlg.showModal()}
+
+/* ---------- render ---------- */
+function render(focusH){
+ const ae=document.activeElement;const key=ae&&ae.dataset&&ae.dataset.act?[ae.dataset.act,ae.dataset.v]:null;
+ document.documentElement.lang=lang;header();
+ const needAuth=['quiz','learn','setup','play','result'].includes(S.screen)&&!S.auth;
+ document.getElementById('app').innerHTML=needAuth?gate():V[S.screen]();
+ const ms=document.getElementById('mScreen');ms.innerHTML=SCREENS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');ms.value=S.screen;
+ const st=document.getElementById('mState');st.innerHTML=STATES[S.screen].map(([k,n])=>`<option value="${k}">${n}</option>`).join('');st.value=S.state;
+ document.getElementById('mAuth').checked=S.auth;document.getElementById('mAdmin').checked=S.admin;
+ document.getElementById('mNote').textContent=NOTES[S.screen]||'';
+ if(focusH){const h=document.querySelector('main h1');if(h)h.focus({preventScroll:true});window.scrollTo(0,0)}
+ else if(key){const e=[...document.querySelectorAll('[data-act]')].find(x=>x.dataset.act===key[0]&&x.dataset.v===key[1]&&!x.closest('#dlg'));if(e)e.focus({preventScroll:true})}
+}
+function resetQ(){S.pick=null;S.query='';S.hi=0;S.type='All';S.tried=[];S.revealed=false;S.guessed=false;S.typeNote=false;S.given=null}
+function go(s){if(s!==S.screen){S.state='normal'}if(['learn','play','setup','quiz'].includes(s))resetQ();if(s==='play'){S.qi=0;S.results=[]}S.screen=s;S.navOpen=false;render(true)}
+function pick(id){S.pick=id;S.type='All';S.query='';render();const f=document.querySelector('.answers .btn,[data-act="unpick"]');if(f)f.focus()}
+function answer(k){const[a,si,ty,n]=k.split('|');const q=cur();const ok=a===q.a&&+si===q.s&&+n===q.n;S.typeNote=ok&&ty!==q.type;
+ const label=byId(a).t+' — '+slotName(a,+si,ty,+n);
+ if(S.screen==='learn'){if(ok){S.revealed=true;S.guessed=true}else S.tried.push(k)}else{S.given={ok,label};S.results.push({ok,label})}
+ render();const next=S.given?document.getElementById('nextBtn'):document.querySelector(S.guessed?'.rating .btn':'.answers .btn:not([disabled])');if(next)next.focus()}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const{act,v}=el.dataset,s=S.set;
+ const tog=(arr,x)=>arr.includes(x)?arr.splice(arr.indexOf(x),1):arr.push(x);
+ switch(act){
+  case'go':go(v);break;case'startlearn':if(!S.auth){dialog('login')}else go('learn');break;
+  case'burger':S.navOpen=!S.navOpen;render();break;
+  case'lang':lang=v;try{localStorage.setItem('mock-lang',v)}catch(_){}render();newTexts();break;
+  case'login':dialog('login');break;case'regopen':dialog('register');break;case'dmode':dialog(v);break;case'dstate':dialog(S.dlgMode,v);break;case'close':dlg.close();break;
+  case'logout':S.auth=false;S.admin=false;go('home');break;
+  case'state':S.state=v;render();break;
+  case'pick':pick(v);break;case'unpick':S.pick=null;render();{const q=document.getElementById('q');if(q)q.focus()}break;
+  case'type':S.type=v;render();break;case'answer':answer(v);break;
+  case'reveal':if(S.screen==='play'){S.given={ok:false,label:'—'};S.results.push({ok:false,label:'—'})}else S.revealed=true;S.state='normal';render();break;
+  case'play':break;
+  case'rate':S.songI++;S.state='normal';resetQ();toast(t('saved'));render(true);break;
+  case'start':s.start=v;render();break;case'diff':tog(s.diff,+v);render();break;case'stype':tog(s.types,v);render();break;case'tag':tog(s.tags,v);render();break;
+  case'starttest':go('play');break;
+  case'nextq':if(S.qi<Q.length-1){S.qi++;resetQ();S.state='normal';render(true)}else{S.screen='result';S.state='normal';render(true)}break;
+  case'pf':S.pf=v;render();break;case'open':S.detail=v;S.open=[0];go('detail');break;
+  case'season':tog(S.open,+v);render();break;
+  case'admin':toast(t('adminForm'));break;case'delanime':dialog('delete');break;
+ }});
+document.addEventListener('input',e=>{const x=e.target;
+ if(x.id==='q'){S.query=x.value;S.hi=0;document.getElementById('sugbox').innerHTML=sugHtml();x.setAttribute('aria-expanded',!!x.value)}
+ if(x.id==='aq'){S.aq=x.value;const r=document.getElementById('rows');if(r)r.innerHTML=animeRows()}
+ if(x.id==='clip'){S.clip=+x.value;document.getElementById('clipOut').textContent=x.value+' '+t('sec')}
+ if(x.id==='cnt'){S.set.count=+x.value;document.getElementById('cntOut').textContent=x.value}
+ if(x.id==='seg'){S.set.seg=+x.value;document.getElementById('segOut').textContent=x.value+' '+t('sec')}});
+document.addEventListener('keydown',e=>{if(e.target.id!=='q')return;const m=matches();
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(m.length){S.hi=(S.hi+(e.key==='ArrowDown'?1:m.length-1))%m.length;document.getElementById('sugbox').innerHTML=sugHtml()}}
+ if(e.key==='Enter'&&m[S.hi]){e.preventDefault();pick(m[S.hi].id)}
+ if(e.key==='Escape'){S.query='';e.target.value='';document.getElementById('sugbox').innerHTML=sugHtml()}});
+dlg.addEventListener('submit',e=>{e.preventDefault();S.auth=true;dlg.close();render(true);toast(t('signedIn'))});
+document.getElementById('mScreen').onchange=e=>{if(['quiz','learn','setup','play','result','progress'].includes(e.target.value))S.auth=true;go(e.target.value)};
+document.getElementById('mState').onchange=e=>{S.state=e.target.value;if(['slotsLoading','slotsError'].includes(S.state)){S.pick=S.pick||'harbor';S.revealed=false;S.given=null}render()};
+document.getElementById('mAuth').onchange=e=>{S.auth=e.target.checked;render()};
+document.getElementById('mAdmin').onchange=e=>{S.admin=e.target.checked;if(S.admin)S.auth=true;render()};
+
+function newTexts(){document.getElementById('mNew').textContent=[...new Set(Object.values(D).filter(x=>!x[2]).map(x=>x[1]))].join(' · ')+' · (все английские тексты тоже новые)'}
+(function contrast(){const css=getComputedStyle(document.documentElement);const hex=n=>css.getPropertyValue('--'+n).trim();
+ const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+ const r=(a,b)=>{const x=lum(hex(a)),y=lum(hex(b));return((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(2)};
+ let h='<table><tr><th>цвет</th><th>на фоне</th><th>на карточке</th><th>на приподнятом</th></tr>';
+ ['text','muted','pink','violet','cyan','success','error','warn','line'].forEach(n=>h+=`<tr><td>${n} ${hex(n)}</td><td>${r(n,'bg')}</td><td>${r(n,'surface')}</td><td>${r(n,'surface2')}</td></tr>`);
+ h+=`</table>Тёмный текст на розовой кнопке: ${r('onpink','pink')}; на фиолетовом краю градиента: ${r('onpink','violet')}; на голубом: ${r('onpink','cyan')}. Норма: 4.5 для обычного текста, 3 для рамок полей (line).`;
+ document.getElementById('mContrast').innerHTML=h})();
+newTexts();render();
+</script>
+</body>
+</html>
